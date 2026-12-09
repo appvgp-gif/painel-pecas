@@ -389,7 +389,8 @@ function renderListaOf(){
   var tg=todas();
   l.innerHTML='<div class="tw"><table><thead><tr><th>Nº</th>'+(tg?'<th>Garagem</th>':'')+'<th>Aceite</th><th>Peça</th><th>Veículo</th><th>Status</th><th>Previsão</th><th>Observação</th><th></th></tr></thead><tbody>'+
    lista.map(function(p){
-     var acao = (!p.finalizado && p.permiteFinalizar && podeOficina()) ? '<button class="btn ok sm" data-fin="'+p.numero+'">Confirmar e finalizar</button>' : '';
+     var acao = ((!p.finalizado && p.permiteFinalizar && podeOficina()) ? '<button class="btn ok sm" data-fin="'+p.numero+'">Confirmar e finalizar</button>' : '') +
+       (eAdm() ? '<div style="margin-top:6px"><button class="btn2" data-ed="'+p.numero+'">Editar</button></div>' : '');
      return '<tr><td class="muted">'+nPed(p.numero)+'</td>'+(tg?'<td>'+esc(p.garagem)+'</td>':'')+
       '<td>'+pillAceite(p.aceite)+'</td>'+
       '<td><strong>'+esc(p.peca)+'</strong><br><span class="small muted">Qtd '+esc(p.quantidade)+' · '+esc(p.urgencia)+'</span></td>'+
@@ -425,7 +426,8 @@ function viewAlmox(v){
        (p.observacao?'<span>“'+esc(p.observacao)+'”</span>':'')+'</div>'+
        (p.carroParado?'<span class="pill" style="background:#fde2e1;color:#8a1c1c">CARRO PARADO</span>':'')+
        '<button class="btn2" data-ver="'+p.numero+'">'+(p.temFoto?'Ver foto e detalhes':'Detalhes')+'</button>'+
-       (pode?'<button class="btn" data-ac="'+p.numero+'">Aceitar pedido</button>':'')+'</div>';
+       (pode?'<button class="btn" data-ac="'+p.numero+'">Aceitar pedido</button>':'')+
+       (eAdm()?'<button class="btn2" data-ed="'+p.numero+'">Editar</button>':'')+'</div>';
     }).join(''):'<div class="vazio" style="padding:8px">Nenhum pedido novo.</div>')+'</section>'+
    '<section class="card"><h2>Pedidos tratados · '+esc(d.garagemAtual)+'</h2>'+
     (trat.length?'<div class="tw"><table><thead><tr><th>Nº</th>'+(tg?'<th>Garagem</th>':'')+'<th>Peça</th><th>Veículo</th><th>Status</th><th>Previsão</th><th>Observação</th><th></th></tr></thead><tbody>'+
@@ -435,7 +437,7 @@ function viewAlmox(v){
         '<td><strong>'+esc(p.veiculo)+'</strong>'+(p.carroParado?'<br><span class="parado">CARRO PARADO</span>':'')+'</td>'+
         '<td>'+pillStatus(p.statusExibido)+(p.permiteFinalizar?'<br><span class="small muted">aguardando a oficina finalizar</span>':'')+'</td>'+
         '<td style="white-space:nowrap">'+prevTxt(p)+'</td><td class="small" style="min-width:180px">'+esc(p.ultimaObs||'')+'</td>'+
-        '<td>'+(pode?'<button class="btn2" data-at="'+p.numero+'">Atualizar</button>':'<button class="btn2" data-ver="'+p.numero+'">Ver</button>')+'</td></tr>';
+        '<td style="white-space:nowrap">'+(pode?'<button class="btn2" data-at="'+p.numero+'">Atualizar</button>':'<button class="btn2" data-ver="'+p.numero+'">Ver</button>')+(eAdm()?' <button class="btn2" data-ed="'+p.numero+'">Editar</button>':'')+'</td></tr>';
      }).join('')+'</tbody></table></div>':'<div class="vazio">Nenhum pedido tratado em aberto.</div>')+
     '<p class="small muted" style="margin:0">“Atrasado” aparece sozinho quando a previsão vence.</p></section></div></main>';
   ligarBotoes(v);
@@ -482,8 +484,11 @@ function modalPedido(numero, modo){
      '<label class="f">Status<select id="as"><option value="">(sem status)</option>'+stAll.map(function(n){return '<option'+(n===p.status?' selected':'')+'>'+esc(n)+'</option>';}).join('')+'</select></label>'+
      '<label class="f">Previsão<input id="apr" type="date" value="'+esc(p.previsao)+'"></label></div>'+
      '<label class="chk red"><input type="checkbox" id="apa"'+(p.carroParado?' checked':'')+'> Carro parado</label>'+
-     '<label class="f">Motivo<input id="am" value="'+esc(p.motivo||'')+'"></label>'+
-     '<label class="f">Nova observação<textarea id="mc" rows="2" maxlength="1000"></textarea></label>';
+     '<label class="f">Motivo<input id="am" value="'+esc(p.motivo||'')+'" placeholder="Obrigatório para cancelar"></label>'+
+     '<label class="f">Nova observação<textarea id="mc" rows="2" maxlength="1000"></textarea></label>'+
+     '<div style="border-top:1px solid #eceff4;padding-top:12px;display:flex;flex-direction:column;gap:8px"><strong class="small">Ações rápidas do administrador</strong>'+
+     '<div class="chips"><button type="button" class="btn2" id="qcanc">Cancelar pedido</button><button type="button" class="btn2" id="qtest">Marcar como teste</button>'+
+     '<button type="button" class="btn2" id="qexc" style="color:#b42318;border-color:#e8b4ae">Excluir pedido</button></div><div class="err" id="qmsg"></div></div>';
     salvar=function(){ return call('adminPedido',{numero:p.numero, campos:{garagem:$('ag').value, veiculo:$('av').value, peca:$('ap').value, quantidade:$('aq').value,
       urgencia:$('au').value, aceite:$('aa').value, status:$('as').value, previsao:$('apr').value, carroParado:$('apa').checked, motivo:$('am').value, comentario:$('mc').value}}).then(function(){ toast('Pedido salvo.'); }); };
   } else if(!p.finalizado && (u().perfil==='Oficina'||u().perfil==='Almoxarifado'||eAdm())){
@@ -494,6 +499,16 @@ function modalPedido(numero, modo){
   abrirModal(cab+corpo+'<div><strong class="small">Histórico</strong><div class="hist" id="mh"><span class="small muted">Carregando…</span></div></div>'+
    '<div class="acts"><button class="btn2" data-x>'+(salvar?'Cancelar':'Fechar')+'</button>'+(salvar?'<button class="btn'+(modo==='finalizar'?' ok':'')+'" id="msv">'+rotulo+'</button>':'')+'</div>');
   if($('ms')){ var chk=function(){ var s=statusInfo($('ms').value); $('mmw').style.display=(s&&s.exigeMotivo)?'flex':'none'; }; $('ms').onchange=chk; }
+  if(modo==='admin' && eAdm() && $('qexc')){
+    var acaoAdm=function(acao, motivo, msg){ $('qmsg').textContent=''; return call('adminAcao',{numero:p.numero, acao:acao, motivo:motivo}).then(function(){ toast(msg); fecharModal(); return carregar(false); }).then(renderView).catch(function(e){ $('qmsg').textContent=e.message; }); };
+    $('qcanc').onclick=function(){ var m=$('am').value.trim(); if(!m){ $('qmsg').textContent='Escreva o motivo no campo "Motivo" e clique de novo.'; $('am').focus(); return; } acaoAdm('cancelar', m, 'Pedido cancelado.'); };
+    $('qtest').onclick=function(){ acaoAdm('teste', '', 'Pedido marcado como teste e encerrado.'); };
+    var armado=false;
+    $('qexc').onclick=function(){
+      if(!armado){ armado=true; this.textContent='Clique de novo para excluir de vez'; this.style.background='#fde2e1'; $('qmsg').textContent='Isso apaga o pedido, o histórico e a foto. Não dá para desfazer.'; return; }
+      this.disabled=true; acaoAdm('excluir', '', 'Pedido excluído.');
+    };
+  }
   if(salvar){ $('msv').onclick=function(){ var b=this; b.disabled=true; salvar().then(function(){ fecharModal(); return carregar(false); }).then(renderView).catch(function(e){ b.disabled=false; erro(e); }); }; }
   call('historico',{numero:p.numero},true).then(function(r){
     var h=$('mh'); if(!h) return;
