@@ -288,7 +288,7 @@ function render(){
    '<span class="u">'+esc(us.nome)+' · '+esc(us.perfil)+'</span>'+
    '<button class="lk" id="bsenha">Minha senha</button><button class="lk" id="bsair">Sair</button></header>'+
    '<nav class="nav">'+abas.map(function(a){return '<button data-aba="'+a[0]+'" class="'+(S.aba===a[0]?'on':'')+'">'+a[1]+'</button>';}).join('')+
-   '<span class="nt">'+(eAdm()?'Administrador: edita tudo, em todas as abas':'Todos veem todas as abas · cada perfil edita só a sua')+'</span></nav>'+
+   '<span class="nt">'+(eAdm()?'Administrador: edita tudo, em todas as abas':us.perfil==='Consulta'?'Perfil Consulta: apenas visualização':'Todos veem todas as abas · cada perfil edita só a sua')+'</span></nav>'+
    '<div id="view"></div>';
   Array.prototype.forEach.call(document.querySelectorAll('[data-aba]'),function(b){ b.onclick=function(){ S.aba=b.getAttribute('data-aba'); render(); }; });
   $('bsair').onclick=function(){ sair(); };
@@ -560,6 +560,7 @@ function modalUsuario(id){
    '<label class="f">Usuário (login)<input id="ul" value="'+esc(x.login)+'" autocapitalize="off"></label>'+
    '<div class="g2"><label class="f">Perfil<select id="up">'+S.d.perfis.map(function(p){return '<option'+(p===x.perfil?' selected':'')+'>'+p+'</option>';}).join('')+'</select></label>'+
    '<label class="f">Garagem<select id="ug">'+S.d.garagens.concat(['Todas']).map(function(g){return '<option'+(g===x.garagem?' selected':'')+'>'+g+'</option>';}).join('')+'</select></label></div>'+
+   '<p class="small muted" style="margin:0"><strong>Oficina</strong>: faz pedidos e finaliza · <strong>Almoxarifado</strong>: aceita e atualiza · <strong>Consulta</strong>: vê tudo, não altera nada · <strong>Monitor</strong>: só a tela da TV · <strong>Administrador</strong>: tudo. Garagem “Todas” permite ver as três garagens.</p>'+
    (id?'':'<label class="f">Senha provisória (mín. 6, trocada no 1º acesso)<input id="us" type="text"></label>')+
    '<label class="chk" style="padding:0"><input type="checkbox" id="ua"'+(x.ativo?' checked':'')+'> Ativo</label>'+
    '<div class="acts"><button class="btn2" data-x>Cancelar</button><button class="btn" id="usv">Salvar</button></div>');
