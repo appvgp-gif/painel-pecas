@@ -135,6 +135,7 @@ td{padding:11px 10px;border-bottom:1px solid #eceff4;vertical-align:top}
 .ix{border:1px solid #e8b4ae;background:#fff;color:#b42318;border-radius:8px;min-width:40px;min-height:40px;font-size:20px;line-height:1;cursor:pointer}
 .aj{max-width:980px}.aj h3{margin:6px 0 0;font-size:16px;color:#012769}.aj p,.aj li{font-size:14px;line-height:1.55}.aj ol,.aj ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px}
 .fluxo{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fluxo span{background:#eef3fb;color:#012769;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600}.fluxo b{color:#8a94a6}
+.seg{display:flex;gap:0;border:1px solid #c2c8d2;border-radius:10px;overflow:hidden;align-self:flex-start}.seg label{cursor:pointer}.seg input{position:absolute;opacity:0;width:1px;height:1px}.seg span{display:block;padding:10px 18px;min-height:24px;font-size:14px;font-weight:600;color:#313949}.seg input:checked+span{background:#012769;color:#fff}.seg input:focus-visible+span{outline:2px solid #094780;outline-offset:-3px}
 </style>
 </head>
 <body>
@@ -158,7 +159,9 @@ function hojeIso(){ return S.d ? S.d.hoje : ''; }
 function multi(p){ return String(p.peca||'').indexOf('\n')>=0; }
 function pecaHtml(p){ return esc(p.peca).replace(/\n/g,'<br>'); }
 function pecaLinha(p){ return esc(p.peca).replace(/\n/g,' · '); }
-function qtdTxt(p){ return multi(p) ? String(p.peca).split('\n').length+' peças' : 'Qtd '+esc(p.quantidade); }
+function temQtd(p){ return p.quantidade!=='' && p.quantidade!=null && !multi(p); }
+function qtdTxt(p){ return temQtd(p) ? 'Qtd '+esc(p.quantidade) : ''; }
+function qtdU(p){ return [qtdTxt(p), esc(p.urgencia)].filter(Boolean).join(' · '); }
 function prevTxt(p){
   if(!p.previsao) return '—';
   var t = dBr(p.previsao);
@@ -348,21 +351,20 @@ function viewOficina(v){
       ? '<label class="f">Garagem<select id="fg">'+d.garagens.map(function(g){return '<option'+(g===d.garagemAtual?' selected':'')+'>'+g+'</option>';}).join('')+'</select></label>' : '';
     form =
     '<form class="card side" id="fp"><h2>Novo pedido de peça</h2>'+garSel+
-     '<label class="f">Veículo<input id="fveic" maxlength="40" placeholder="Prefixo / Estoque" required list="dlv"><datalist id="dlv"><option value="Estoque"></option></datalist></label>'+
-     '<fieldset class="itens"><legend>Peças do pedido</legend><div id="fitens"></div>'+
-     '<button type="button" class="btn2" id="fadd" style="align-self:flex-start;border-style:dashed">+ Adicionar outra peça</button>'+
-     '<span class="small muted">Várias peças do mesmo carro vão num pedido só, com um status para o pedido inteiro.</span></fieldset>'+
+     '<fieldset class="itens"><legend>Para onde é a peça?</legend>'+
+      '<div class="seg" role="radiogroup" aria-label="Destino"><label><input type="radio" name="fdest" value="veiculo" checked><span>Veículo</span></label><label><input type="radio" name="fdest" value="estoque"><span>Estoque</span></label></div>'+
+      '<label class="f" id="fvw">Prefixo do veículo<input id="fveic" maxlength="40" inputmode="numeric" autocomplete="off" placeholder="Ex.: 1123"></label></fieldset>'+
+     '<label class="f">Descreva o pedido de peças<textarea id="fdesc" rows="6" maxlength="2000" required placeholder="Uma peça por linha, com a quantidade. Ex.:&#10;2 pastilhas de freio dianteiras&#10;1 sensor NOx&#10;Lâmpada do farol baixo"></textarea></label>'+
      '<label class="f">Urgência<select id="furg">'+d.urgencias.filter(function(x){return x.ativo;}).map(function(x){return '<option value="'+esc(x.nome)+'">'+esc(x.nome)+' — até '+x.prazoDias+(x.prazoDias===1?' dia':' dias')+'</option>';}).join('')+'</select></label>'+
-     '<label class="chk red"><input type="checkbox" id="fpar"> Carro parado aguardando esta peça</label>'+
+     '<label class="chk red"><input type="checkbox" id="fpar"> Carro parado aguardando estas peças</label>'+
      '<div id="fotoarea"></div>'+
-     '<label class="f">Observação<textarea id="fobs" rows="3" maxlength="1000" placeholder="Código, marca, qualquer detalhe…"></textarea></label>'+
      '<button class="btn" id="fenv">Enviar ao Almoxarifado</button></form>';
   }
   v.innerHTML='<main class="wrap">'+form+
    '<section class="card grow"><div class="chips"><h2 style="flex:1 1 200px">Pedidos da oficina · '+esc(d.garagemAtual)+'</h2><span id="chipsOf"></span></div>'+
    '<div id="lista"></div>'+
    '<p class="small muted" style="margin:0">Quando o Almoxarifado marca “Chegou” (ou cancela), a oficina confirma e finaliza. Pedidos finalizados saem desta lista e ficam no filtro “Finalizados”.</p></section></main>';
-  if(podeOficina()){ S.foto=null; S.itens=[{peca:'',qtd:1}]; renderItens(); renderFoto(); $('fp').onsubmit=enviarPedido; $('fadd').onclick=function(){ guardarItens(); S.itens.push({peca:'',qtd:1}); renderItens(); var l=document.querySelectorAll('#fitens [data-ip]'); l[l.length-1].focus(); }; }
+  if(podeOficina()){ S.foto=null; renderFoto(); $('fp').onsubmit=enviarPedido; Array.prototype.forEach.call(document.querySelectorAll('[name=fdest]'),function(r){ r.onchange=destino; }); destino(); }
   renderListaOf();
 }
 function guardarItens(){ Array.prototype.forEach.call(document.querySelectorAll('#fitens [data-ip]'),function(x){ var i=+x.getAttribute('data-ip'); S.itens[i].peca=x.value; }); Array.prototype.forEach.call(document.querySelectorAll('#fitens [data-iq]'),function(x){ var i=+x.getAttribute('data-iq'); S.itens[i].qtd=x.value; }); }
@@ -405,16 +407,21 @@ function lerFoto(file){
     fr.readAsDataURL(file);
   });
 }
+function ehEstoque(){ var r=document.querySelector('[name=fdest]:checked'); return !!r && r.value==='estoque'; }
+function destino(){ var e=ehEstoque(); $('fvw').style.display=e?'none':'flex'; $('fveic').required=!e; var pc=$('fpar').parentNode; pc.style.display=e?'none':'flex'; if(e) $('fpar').checked=false; }
 function enviarPedido(ev){
   ev.preventDefault();
+  var veic = ehEstoque() ? 'Estoque' : $('fveic').value.trim();
+  if(!veic){ erro(new Error('Digite o prefixo do veículo ou escolha Estoque.')); $('fveic').focus(); return; }
+  if(!$('fdesc').value.trim()){ erro(new Error('Descreva o pedido de peças.')); $('fdesc').focus(); return; }
   var b=$('fenv'); b.disabled=true;
   call('criarPedido',{
-    garagem: $('fg')?$('fg').value:null, itens:(guardarItens(), S.itens.filter(function(x){return String(x.peca).trim();})), veiculo:$('fveic').value,
-    urgencia:$('furg').value, carroParado:$('fpar').checked, observacao:$('fobs').value,
+    garagem: $('fg')?$('fg').value:null, descricao:$('fdesc').value, veiculo:veic,
+    urgencia:$('furg').value, carroParado:$('fpar').checked, observacao:'',
     foto: S.foto?{base64:S.foto.base64, mime:S.foto.mime}:null
   }).then(function(r){
     toast('Pedido '+nPed(r.numero)+' enviado ao Almoxarifado.');
-    $('fp').reset(); S.foto=null; S.itens=[{peca:'',qtd:1}]; renderItens(); renderFoto(); b.disabled=false;
+    $('fp').reset(); S.foto=null; renderFoto(); destino(); b.disabled=false;
     return carregar(false).then(renderListaOf);
   }).catch(function(e){ b.disabled=false; erro(e); });
 }
@@ -438,7 +445,7 @@ function renderListaOf(){
        (eAdm() ? '<div style="margin-top:6px"><button class="btn2" data-ed="'+p.numero+'">Editar</button></div>' : '');
      return '<tr><td class="muted">'+nPed(p.numero)+'</td>'+(tg?'<td>'+esc(p.garagem)+'</td>':'')+
       '<td>'+pillAceite(p.aceite)+'</td>'+
-      '<td><strong>'+pecaHtml(p)+'</strong><br><span class="small muted">'+qtdTxt(p)+' · '+esc(p.urgencia)+'</span></td>'+
+      '<td><strong>'+pecaHtml(p)+'</strong><br><span class="small muted">'+qtdU(p)+'</span></td>'+
       '<td><strong>'+esc(p.veiculo)+'</strong>'+(p.carroParado&&!p.finalizado?'<br><span class="parado">CARRO PARADO</span>':'')+'</td>'+
       '<td>'+pillStatus(p.statusExibido)+'</td><td style="white-space:nowrap">'+prevTxt(p)+'</td>'+
       '<td class="small" style="min-width:180px">'+esc(p.ultimaObs||'')+'<br><button class="lk2" data-ver="'+p.numero+'" style="background:none;border:0;padding:0;color:#094780;text-decoration:underline;font-size:12px">Histórico'+(p.temFoto?' e foto':'')+'</button></td>'+
@@ -465,14 +472,14 @@ function viewAjuda(v){
    '<p style="margin:0">O app substitui o pedido de peça feito no boca a boca. A oficina registra o que precisa, o almoxarifado responde com o andamento, e todos veem a mesma informação, inclusive na TV da oficina. As telas se atualizam sozinhas a cada 1 minuto.</p>'+
    '<h3>Fluxo normal de um pedido</h3>'+
    '<div class="fluxo"><span>Oficina faz o pedido</span>'+x()+'<span>Almoxarifado aceita</span>'+x()+'<span>Em cotação</span>'+x()+'<span>Pedido feito (com previsão)</span>'+x()+'<span>Chegou</span>'+x()+'<span>Oficina confirma e finaliza</span></div>'+
-   '<ol><li><strong>Oficina</strong> abre o pedido: veículo (prefixo ou “Estoque”), a peça ou a lista de peças com as quantidades, a urgência, se o carro está parado, e se quiser uma foto da peça ou da lista.</li>'+
+   '<ol><li><strong>Oficina</strong> abre o pedido: veículo (prefixo ou “Estoque”), escolhe <strong>Veículo</strong> (digita o prefixo) ou <strong>Estoque</strong>, descreve o pedido de peças, informa a urgência, se o carro está parado e, se quiser, anexa uma foto da peça ou da lista.</li>'+
    '<li>O pedido aparece em <strong>Novos pedidos</strong> no Almoxarifado. Ao clicar em <strong>Aceitar pedido</strong>, ele vira “Pedido tratado”.</li>'+
    '<li>O <strong>Almoxarifado</strong> atualiza o andamento: <strong>Em cotação</strong> (ainda sem data, por isso não tem previsão) e depois <strong>Pedido feito</strong>, informando a previsão de entrega.</li>'+
    '<li>Se a previsão vencer, o pedido fica <strong>Atrasado</strong> sozinho.</li>'+
    '<li>Quando a peça chega, o Almoxarifado marca <strong>Chegou</strong> (ou <strong>Cancelado</strong>, com motivo).</li>'+
    '<li>A <strong>Oficina</strong> confirma e clica em <strong>Confirmar e finalizar</strong>. O pedido sai da lista e fica no filtro “Finalizados”.</li></ol>'+
    '<h3>Pedido com várias peças</h3>'+
-   '<p style="margin:0">Use “+ Adicionar outra peça” para pedir várias peças do mesmo carro de uma vez. O pedido tem <strong>um status só</strong>. Se parte das peças chegar antes, o Almoxarifado registra isso na <strong>observação</strong> (ex.: “chegaram as pastilhas, falta o sensor”).</p>'+
+   '<p style="margin:0">Escreva todas as peças no campo “Descreva o pedido de peças”, uma por linha, com a quantidade. O pedido tem <strong>um status só</strong>. Se parte das peças chegar antes, o Almoxarifado registra isso na <strong>observação</strong> (ex.: “chegaram as pastilhas, falta o sensor”).</p>'+
    '<h3>Perfis</h3>'+
    '<ul><li><strong>Oficina</strong> — abre pedidos, escreve observações e finaliza quando a peça chega. Não mexe no andamento do almoxarifado.</li>'+
    '<li><strong>Almoxarifado</strong> — aceita os pedidos, muda o status, informa a previsão e escreve observações. Não abre nem finaliza pedidos da oficina.</li>'+
@@ -496,7 +503,7 @@ function viewAlmox(v){
   v.innerHTML='<main class="wrap"><div class="col">'+
    '<section class="card novo"><h2>Novos pedidos · aguardando aceite ('+novos.length+')</h2>'+
     (novos.length?novos.map(function(p){
-      return '<div class="ncard"><div class="i"><span style="font-size:16px;font-weight:700">'+nPed(p.numero)+' · '+(multi(p)?qtdTxt(p):esc(p.peca)+' · Qtd '+esc(p.quantidade))+'</span>'+(multi(p)?'<span style="font-weight:600">'+pecaHtml(p)+'</span>':'')+
+      return '<div class="ncard"><div class="i"><span style="font-size:16px;font-weight:700">'+nPed(p.numero)+(temQtd(p)?' · '+esc(p.peca)+' · Qtd '+esc(p.quantidade):'')+'</span>'+(temQtd(p)?'':'<span style="font-weight:600;line-height:1.45">'+pecaHtml(p)+'</span>')+
        '<span class="small muted">'+(tg?esc(p.garagem)+' · ':'')+'Veículo '+esc(p.veiculo)+' · Urgência '+esc(p.urgencia)+' · enviado por '+esc(p.criadoPorNome)+' em '+esc(p.criadoEm)+'</span>'+
        (p.observacao?'<span>“'+esc(p.observacao)+'”</span>':'')+'</div>'+
        (p.carroParado?'<span class="pill" style="background:#fde2e1;color:#8a1c1c">CARRO PARADO</span>':'')+
@@ -508,7 +515,7 @@ function viewAlmox(v){
     (trat.length?'<div class="tw"><table><thead><tr><th>Nº</th>'+(tg?'<th>Garagem</th>':'')+'<th>Peça</th><th>Veículo</th><th>Status</th><th>Previsão</th><th>Observação</th><th></th></tr></thead><tbody>'+
      trat.map(function(p){
        return '<tr><td class="muted">'+nPed(p.numero)+'</td>'+(tg?'<td>'+esc(p.garagem)+'</td>':'')+
-        '<td><strong>'+pecaHtml(p)+'</strong><br><span class="small muted">'+qtdTxt(p)+' · '+esc(p.urgencia)+'</span></td>'+
+        '<td><strong>'+pecaHtml(p)+'</strong><br><span class="small muted">'+qtdU(p)+'</span></td>'+
         '<td><strong>'+esc(p.veiculo)+'</strong>'+(p.carroParado?'<br><span class="parado">CARRO PARADO</span>':'')+'</td>'+
         '<td>'+pillStatus(p.statusExibido)+(p.permiteFinalizar?'<br><span class="small muted">aguardando a oficina finalizar</span>':'')+'</td>'+
         '<td style="white-space:nowrap">'+prevTxt(p)+'</td><td class="small" style="min-width:180px">'+esc(p.ultimaObs||'')+'</td>'+
@@ -528,8 +535,8 @@ function abrirModal(html){
 function fecharModal(){ S.modal=false; $('modal').innerHTML=''; }
 function modalPedido(numero, modo){
   var p=ped(numero); if(!p) return;
-  var cab='<h2>Pedido '+nPed(p.numero)+(multi(p)?' · '+qtdTxt(p):' · '+esc(p.peca))+'</h2>'+(multi(p)?'<div style="font-weight:600;line-height:1.5">'+pecaHtml(p)+'</div>':'')+
-   '<div class="small muted">'+esc(p.garagem)+' · Veículo <strong>'+esc(p.veiculo)+'</strong> · Qtd '+esc(p.quantidade)+' · Urgência '+esc(p.urgencia)+(p.carroParado?' · <span class="parado">CARRO PARADO</span>':'')+
+  var cab='<h2>Pedido '+nPed(p.numero)+'</h2><div style="font-weight:600;line-height:1.5;white-space:normal">'+pecaHtml(p)+'</div>'+
+   '<div class="small muted">'+esc(p.garagem)+' · Veículo <strong>'+esc(p.veiculo)+'</strong>'+(temQtd(p)?' · Qtd '+esc(p.quantidade):'')+' · Urgência '+esc(p.urgencia)+(p.carroParado?' · <span class="parado">CARRO PARADO</span>':'')+
    '<br>Criado por '+esc(p.criadoPorNome)+' em '+esc(p.criadoEm)+(p.aceitoEm?' · aceito por '+esc(p.aceitoPor)+' em '+esc(p.aceitoEm):'')+'</div>'+
    '<div class="chips">'+pillAceite(p.aceite)+pillStatus(p.statusExibido)+(p.previsao?'<span class="small">Previsão: '+prevTxt(p)+'</span>':'')+'</div>'+
    (p.motivo?'<div class="small"><strong>Motivo:</strong> '+esc(p.motivo)+'</div>':'')+
@@ -609,7 +616,7 @@ function viewAdmin(v){
   if(S.admSub==='pedidos'){
     var l=d.pedidos.slice().sort(function(a,b){return b.numero-a.numero;});
     html+='<section class="card"><h2>Todos os pedidos · '+esc(d.garagemAtual)+'</h2>'+(l.length?'<div class="tw"><table><thead><tr><th>Nº</th><th>Garagem</th><th>Aceite</th><th>Peça</th><th>Veículo</th><th>Status</th><th>Previsão</th><th>Criado</th><th></th></tr></thead><tbody>'+
-     l.map(function(p){ return '<tr><td class="muted">'+nPed(p.numero)+'</td><td>'+esc(p.garagem)+'</td><td>'+pillAceite(p.aceite)+'</td><td><strong>'+pecaHtml(p)+'</strong><br><span class="small muted">'+qtdTxt(p)+' · '+esc(p.urgencia)+'</span></td><td><strong>'+esc(p.veiculo)+'</strong>'+(p.carroParado&&!p.finalizado?'<br><span class="parado">CARRO PARADO</span>':'')+'</td><td>'+pillStatus(p.statusExibido)+'</td><td>'+prevTxt(p)+'</td><td class="small">'+esc(p.criadoPorNome)+'<br>'+esc(p.criadoEm)+'</td><td><button class="btn2" data-ed="'+p.numero+'">Editar</button></td></tr>'; }).join('')+
+     l.map(function(p){ return '<tr><td class="muted">'+nPed(p.numero)+'</td><td>'+esc(p.garagem)+'</td><td>'+pillAceite(p.aceite)+'</td><td><strong>'+pecaHtml(p)+'</strong><br><span class="small muted">'+qtdU(p)+'</span></td><td><strong>'+esc(p.veiculo)+'</strong>'+(p.carroParado&&!p.finalizado?'<br><span class="parado">CARRO PARADO</span>':'')+'</td><td>'+pillStatus(p.statusExibido)+'</td><td>'+prevTxt(p)+'</td><td class="small">'+esc(p.criadoPorNome)+'<br>'+esc(p.criadoEm)+'</td><td><button class="btn2" data-ed="'+p.numero+'">Editar</button></td></tr>'; }).join('')+
      '</tbody></table></div>':'<div class="vazio">Nenhum pedido.</div>')+'</section>';
   } else if(S.admSub==='usuarios'){
     html+='<section class="card"><div class="chips"><h2 style="flex:1">Usuários</h2><button class="btn sm" id="nu">+ Novo usuário</button></div>'+
@@ -731,7 +738,7 @@ function viewMonitor(v){
     var sit = (p.aceite!=='Pedido tratado' || !p.statusExibido) ? pillAceite(p.aceite) : pillStatus(p.statusExibido);
     return '<div class="mr'+(p.carroParado&&!p.permiteFinalizar?' par':'')+'">'+
       '<span class="c1"><b>'+esc(p.veiculo)+'</b>'+(p.carroParado&&!p.permiteFinalizar?'<i>PARADO</i>':'')+'</span>'+
-      '<span class="c2">'+pecaLinha(p)+' <small>· '+(multi(p)?qtdTxt(p):esc(p.quantidade))+'</small></span>'+
+      '<span class="c2">'+pecaLinha(p)+(temQtd(p)?' <small>· '+esc(p.quantidade)+'</small>':'')+'</span>'+
       (tg?'<span class="c3">'+esc(p.garagem)+'</span>':'')+
       '<span class="c4">'+sit+'</span>'+
       '<span class="c5" style="color:'+(p.atrasado?'#b42318':'#313949')+'">'+prevTxt(p)+'</span>'+
