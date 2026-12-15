@@ -130,6 +130,11 @@ td{padding:11px 10px;border-bottom:1px solid #eceff4;vertical-align:top}
 .mch .cc{background:#fff;border-radius:999px;padding:.3vh .9vw;color:#313949}
 .mch em{font-style:normal;color:#1d6b3a;font-weight:700}
 @media (max-width:700px){.hdr{padding:10px 14px}.nav{padding:0 8px}.nav .nt{display:none}.wrap{padding:14px 10px 30px}.g2{grid-template-columns:1fr}.kp{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.itens{border:1px solid #e1e5ec;border-radius:10px;padding:10px 12px;margin:0;display:flex;flex-direction:column;gap:8px}.itens legend{font-size:13px;font-weight:600;padding:0 4px}
+.irow{display:flex;gap:8px;align-items:center}.irow input[data-ip]{flex:1;min-width:0}.irow input[data-iq]{width:72px}
+.ix{border:1px solid #e8b4ae;background:#fff;color:#b42318;border-radius:8px;min-width:40px;min-height:40px;font-size:20px;line-height:1;cursor:pointer}
+.aj{max-width:980px}.aj h3{margin:6px 0 0;font-size:16px;color:#012769}.aj p,.aj li{font-size:14px;line-height:1.55}.aj ol,.aj ul{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:4px}
+.fluxo{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.fluxo span{background:#eef3fb;color:#012769;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600}.fluxo b{color:#8a94a6}
 </style>
 </head>
 <body>
@@ -150,6 +155,10 @@ function $(id){ return document.getElementById(id); }
 function nPed(n){ return String(n).padStart(4,'0'); }
 function dBr(iso){ return iso ? iso.slice(8,10)+'/'+iso.slice(5,7) : ''; }
 function hojeIso(){ return S.d ? S.d.hoje : ''; }
+function multi(p){ return String(p.peca||'').indexOf('\n')>=0; }
+function pecaHtml(p){ return esc(p.peca).replace(/\n/g,'<br>'); }
+function pecaLinha(p){ return esc(p.peca).replace(/\n/g,' · '); }
+function qtdTxt(p){ return multi(p) ? String(p.peca).split('\n').length+' peças' : 'Qtd '+esc(p.quantidade); }
 function prevTxt(p){
   if(!p.previsao) return '—';
   var t = dBr(p.previsao);
@@ -173,12 +182,30 @@ function call(acao, dados, silencioso){
     throw new Error((r&&r.erro)||'Erro desconhecido.');
   }, function(e){ if(!silencioso) busy(false); throw e; });
 }
+var RPC_LEITURA=['login','carregar','historico','foto','logout'];
+function rpc1(fn, args, ms){
+  var ctl = (typeof AbortController!=='undefined') ? new AbortController() : null;
+  var tm = ctl ? setTimeout(function(){ ctl.abort(); }, ms) : null;
+  return fetch(API_URL + (API_URL.indexOf('?')<0?'?':'&') + 't=' + Date.now(), { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({fn:fn, args:args}), redirect:'follow', cache:'no-store', signal: ctl?ctl.signal:undefined })
+    .then(function(resp){ if(tm) clearTimeout(tm); if(!resp.ok) throw new Error('Servidor respondeu '+resp.status+'.'); return resp.json(); },
+          function(e){ if(tm) clearTimeout(tm); throw e; });
+}
 function rpc(fn, args){
   if(!/^https:\/\//.test(API_URL)) return Promise.reject(new Error('App não configurado: falta colar a URL do Apps Script em API_URL (index.html).'));
   if(navigator.onLine===false) return Promise.reject(new Error('Sem internet. Verifique a conexão.'));
-  return fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({fn:fn, args:args}), redirect:'follow' })
-    .then(function(resp){ if(!resp.ok) throw new Error('Servidor respondeu '+resp.status+'.'); return resp.json(); })
-    .catch(function(e){ if(e instanceof SyntaxError) throw new Error('Resposta inválida do servidor. Confira se o App da Web foi implantado com acesso "Qualquer pessoa".'); if(/Failed to fetch|NetworkError|Load failed/i.test(e.message)) throw new Error('Não foi possível falar com o servidor. Verifique a internet e a URL do Apps Script.'); throw e; });
+  var leitura = fn==='login' || (fn==='api' && RPC_LEITURA.indexOf(args[0])>=0);
+  var tentar = function(n){
+    return rpc1(fn, args, leitura ? (n===0 ? 10000 : 30000) : 45000).catch(function(e){
+      var travou = e && e.name==='AbortError';
+      var rede = /Failed to fetch|NetworkError|Load failed/i.test(e && e.message || '');
+      if(leitura && n<2 && (travou||rede)) return tentar(n+1);
+      if(e instanceof SyntaxError) throw new Error('Resposta inválida do servidor. Confira se o App da Web foi implantado com acesso "Qualquer pessoa".');
+      if(travou) throw new Error('O servidor demorou para responder. Confira na tela se a ação foi feita e, se não, tente de novo.');
+      if(rede) throw new Error('Não foi possível falar com o servidor. Verifique a internet e tente de novo.');
+      throw e;
+    });
+  };
+  return tentar(0);
 }
 function erro(e){ toast(e.message||String(e), true); }
 function statusInfo(nome){
@@ -222,7 +249,7 @@ function carregar(primeira){
 }
 function iniciarTimer(){
   if(S.timer) clearInterval(S.timer);
-  S.timer = setInterval(function(){ carregar(false); }, 120000);
+  S.timer = setInterval(function(){ if(!S.modal && !(document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))) carregar(false); }, 60000);
   if(S.relogio) return;
   S.relogio = setInterval(function(){ var r=$('relogio'); if(r){ var d=new Date(); r.textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); } }, 15000);
 }
@@ -288,13 +315,14 @@ function render(){
   var gar = us.garagem==='Todas'
     ? '<select id="gsel" aria-label="Garagem">'+['Todas'].concat(d.garagens).map(function(g){return '<option'+(g===d.garagemAtual?' selected':'')+'>'+esc(g)+'</option>';}).join('')+'</select>'
     : '<span class="chipg">Garagem '+esc(us.garagem)+'</span>';
-  var abas=[['oficina','Oficina'],['almox','Almoxarifado'],['admin','Administrador'],['monitor','Monitor']];
+  var abas=[['oficina','Oficina'],['almox','Almoxarifado']].concat(eAdm()?[['admin','Administrador']]:[]).concat([['monitor','Monitor'],['ajuda','Como funciona']]);
+  if(S.aba==='admin' && !eAdm()) S.aba='oficina';
   $('app').innerHTML =
    '<header class="hdr"><img src="'+LOGO+'" alt="Gato Preto"><span class="tt">Painel de Peças</span>'+gar+
    '<span class="u">'+esc(us.nome)+' · '+esc(us.perfil)+'</span>'+
    '<button class="lk" id="bsenha">Minha senha</button><button class="lk" id="bsair">Sair</button></header>'+
    '<nav class="nav">'+abas.map(function(a){return '<button data-aba="'+a[0]+'" class="'+(S.aba===a[0]?'on':'')+'">'+a[1]+'</button>';}).join('')+
-   '<span class="nt">'+(eAdm()?'Administrador: edita tudo, em todas as abas':us.perfil==='Consulta'?'Perfil Consulta: apenas visualização':'Todos veem todas as abas · cada perfil edita só a sua')+'</span></nav>'+
+   '<span class="nt">'+(eAdm()?'Administrador: edita tudo, em todas as abas':us.perfil==='Consulta'?'Perfil Consulta: apenas visualização':'Cada perfil edita só a sua parte · atualiza a cada 1 minuto')+'</span></nav>'+
    '<div id="view"></div>';
   Array.prototype.forEach.call(document.querySelectorAll('[data-aba]'),function(b){ b.onclick=function(){ S.aba=b.getAttribute('data-aba'); render(); }; });
   $('bsair').onclick=function(){ sair(); };
@@ -307,7 +335,8 @@ function renderView(){
   if(S.aba!=='monitor' && S.monTimer){ clearInterval(S.monTimer); S.monTimer=null; }
   if(S.aba==='oficina') viewOficina(v);
   else if(S.aba==='almox') viewAlmox(v);
-  else if(S.aba==='admin') viewAdmin(v);
+  else if(S.aba==='admin' && eAdm()) viewAdmin(v);
+  else if(S.aba==='ajuda') viewAjuda(v);
   else viewMonitor(v);
 }
 
@@ -319,9 +348,10 @@ function viewOficina(v){
       ? '<label class="f">Garagem<select id="fg">'+d.garagens.map(function(g){return '<option'+(g===d.garagemAtual?' selected':'')+'>'+g+'</option>';}).join('')+'</select></label>' : '';
     form =
     '<form class="card side" id="fp"><h2>Novo pedido de peça</h2>'+garSel+
-     '<label class="f">Peça<input id="fpeca" maxlength="200" placeholder="Ex.: sensor NOx, pastilha de freio" required></label>'+
-     '<div class="g2"><label class="f">Quantidade<input id="fqtd" type="number" min="1" step="any" value="1" required></label>'+
-     '<label class="f">Veículo<input id="fveic" maxlength="40" placeholder="Prefixo / Estoque" required list="dlv"><datalist id="dlv"><option value="Estoque"></option></datalist></label></div>'+
+     '<label class="f">Veículo<input id="fveic" maxlength="40" placeholder="Prefixo / Estoque" required list="dlv"><datalist id="dlv"><option value="Estoque"></option></datalist></label>'+
+     '<fieldset class="itens"><legend>Peças do pedido</legend><div id="fitens"></div>'+
+     '<button type="button" class="btn2" id="fadd" style="align-self:flex-start;border-style:dashed">+ Adicionar outra peça</button>'+
+     '<span class="small muted">Várias peças do mesmo carro vão num pedido só, com um status para o pedido inteiro.</span></fieldset>'+
      '<label class="f">Urgência<select id="furg">'+d.urgencias.filter(function(x){return x.ativo;}).map(function(x){return '<option value="'+esc(x.nome)+'">'+esc(x.nome)+' — até '+x.prazoDias+(x.prazoDias===1?' dia':' dias')+'</option>';}).join('')+'</select></label>'+
      '<label class="chk red"><input type="checkbox" id="fpar"> Carro parado aguardando esta peça</label>'+
      '<div id="fotoarea"></div>'+
@@ -332,8 +362,16 @@ function viewOficina(v){
    '<section class="card grow"><div class="chips"><h2 style="flex:1 1 200px">Pedidos da oficina · '+esc(d.garagemAtual)+'</h2><span id="chipsOf"></span></div>'+
    '<div id="lista"></div>'+
    '<p class="small muted" style="margin:0">Quando o Almoxarifado marca “Chegou” (ou cancela), a oficina confirma e finaliza. Pedidos finalizados saem desta lista e ficam no filtro “Finalizados”.</p></section></main>';
-  if(podeOficina()){ S.foto=null; renderFoto(); $('fp').onsubmit=enviarPedido; }
+  if(podeOficina()){ S.foto=null; S.itens=[{peca:'',qtd:1}]; renderItens(); renderFoto(); $('fp').onsubmit=enviarPedido; $('fadd').onclick=function(){ guardarItens(); S.itens.push({peca:'',qtd:1}); renderItens(); var l=document.querySelectorAll('#fitens [data-ip]'); l[l.length-1].focus(); }; }
   renderListaOf();
+}
+function guardarItens(){ Array.prototype.forEach.call(document.querySelectorAll('#fitens [data-ip]'),function(x){ var i=+x.getAttribute('data-ip'); S.itens[i].peca=x.value; }); Array.prototype.forEach.call(document.querySelectorAll('#fitens [data-iq]'),function(x){ var i=+x.getAttribute('data-iq'); S.itens[i].qtd=x.value; }); }
+function renderItens(){
+  var a=$('fitens'); if(!a) return;
+  a.innerHTML=S.itens.map(function(it,i){ return '<div class="irow"><input data-ip="'+i+'" maxlength="200" placeholder="'+(i?'Outra peça':'Peça — ex.: pastilha de freio')+'" value="'+esc(it.peca)+'" aria-label="Peça '+(i+1)+'"'+(i?'':' required')+'>'+
+    '<input data-iq="'+i+'" type="number" min="1" step="any" value="'+esc(it.qtd)+'" aria-label="Quantidade da peça '+(i+1)+'" title="Quantidade">'+
+    (S.itens.length>1?'<button type="button" class="ix" data-ix="'+i+'" aria-label="Tirar esta peça">×</button>':'')+'</div>'; }).join('');
+  Array.prototype.forEach.call(a.querySelectorAll('[data-ix]'),function(b){ b.onclick=function(){ guardarItens(); S.itens.splice(+b.getAttribute('data-ix'),1); renderItens(); }; });
 }
 function renderFoto(){
   var a=$('fotoarea'); if(!a) return;
@@ -343,7 +381,7 @@ function renderFoto(){
   } else {
     a.innerHTML='<div class="fotobox">'+
      '<label><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tirar foto<input type="file" accept="image/*" capture="environment" id="fcam"></label>'+
-     '<label><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>Anexar imagem<input type="file" accept="image/*" id="farq"></label></div>';
+     '<label><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 16l5-5 4 4 3-3 6 6"/></svg>Anexar imagem<input type="file" accept="image/*" id="farq"></label></div><span class="small muted">Foto da peça ou da lista de peças (opcional).</span>';
     var on=function(){ if(this.files&&this.files[0]){ lerFoto(this.files[0]).then(function(f){ S.foto=f; renderFoto(); }).catch(erro); } };
     $('fcam').onchange=on; $('farq').onchange=on;
   }
@@ -371,12 +409,12 @@ function enviarPedido(ev){
   ev.preventDefault();
   var b=$('fenv'); b.disabled=true;
   call('criarPedido',{
-    garagem: $('fg')?$('fg').value:null, peca:$('fpeca').value, quantidade:$('fqtd').value, veiculo:$('fveic').value,
+    garagem: $('fg')?$('fg').value:null, itens:(guardarItens(), S.itens.filter(function(x){return String(x.peca).trim();})), veiculo:$('fveic').value,
     urgencia:$('furg').value, carroParado:$('fpar').checked, observacao:$('fobs').value,
     foto: S.foto?{base64:S.foto.base64, mime:S.foto.mime}:null
   }).then(function(r){
     toast('Pedido '+nPed(r.numero)+' enviado ao Almoxarifado.');
-    $('fp').reset(); S.foto=null; renderFoto(); b.disabled=false;
+    $('fp').reset(); S.foto=null; S.itens=[{peca:'',qtd:1}]; renderItens(); renderFoto(); b.disabled=false;
     return carregar(false).then(renderListaOf);
   }).catch(function(e){ b.disabled=false; erro(e); });
 }
@@ -400,7 +438,7 @@ function renderListaOf(){
        (eAdm() ? '<div style="margin-top:6px"><button class="btn2" data-ed="'+p.numero+'">Editar</button></div>' : '');
      return '<tr><td class="muted">'+nPed(p.numero)+'</td>'+(tg?'<td>'+esc(p.garagem)+'</td>':'')+
       '<td>'+pillAceite(p.aceite)+'</td>'+
-      '<td><strong>'+esc(p.peca)+'</strong><br><span class="small muted">Qtd '+esc(p.quantidade)+' · '+esc(p.urgencia)+'</span></td>'+
+      '<td><strong>'+pecaHtml(p)+'</strong><br><span class="small muted">'+qtdTxt(p)+' · '+esc(p.urgencia)+'</span></td>'+
       '<td><strong>'+esc(p.veiculo)+'</strong>'+(p.carroParado&&!p.finalizado?'<br><span class="parado">CARRO PARADO</span>':'')+'</td>'+
       '<td>'+pillStatus(p.statusExibido)+'</td><td style="white-space:nowrap">'+prevTxt(p)+'</td>'+
       '<td class="small" style="min-width:180px">'+esc(p.ultimaObs||'')+'<br><button class="lk2" data-ver="'+p.numero+'" style="background:none;border:0;padding:0;color:#094780;text-decoration:underline;font-size:12px">Histórico'+(p.temFoto?' e foto':'')+'</button></td>'+
@@ -419,6 +457,36 @@ function ligarBotoes(root){
   }; });
 }
 
+/* ---------- COMO FUNCIONA ---------- */
+function viewAjuda(v){
+  var x=function(t){return '<b aria-hidden="true">→</b>';};
+  v.innerHTML='<main class="wrap"><section class="card aj">'+
+   '<h2>Como funciona o Painel de Peças</h2>'+
+   '<p style="margin:0">O app substitui o pedido de peça feito no boca a boca. A oficina registra o que precisa, o almoxarifado responde com o andamento, e todos veem a mesma informação, inclusive na TV da oficina. As telas se atualizam sozinhas a cada 1 minuto.</p>'+
+   '<h3>Fluxo normal de um pedido</h3>'+
+   '<div class="fluxo"><span>Oficina faz o pedido</span>'+x()+'<span>Almoxarifado aceita</span>'+x()+'<span>Em cotação</span>'+x()+'<span>Pedido feito (com previsão)</span>'+x()+'<span>Chegou</span>'+x()+'<span>Oficina confirma e finaliza</span></div>'+
+   '<ol><li><strong>Oficina</strong> abre o pedido: veículo (prefixo ou “Estoque”), a peça ou a lista de peças com as quantidades, a urgência, se o carro está parado, e se quiser uma foto da peça ou da lista.</li>'+
+   '<li>O pedido aparece em <strong>Novos pedidos</strong> no Almoxarifado. Ao clicar em <strong>Aceitar pedido</strong>, ele vira “Pedido tratado”.</li>'+
+   '<li>O <strong>Almoxarifado</strong> atualiza o andamento: <strong>Em cotação</strong> (ainda sem data, por isso não tem previsão) e depois <strong>Pedido feito</strong>, informando a previsão de entrega.</li>'+
+   '<li>Se a previsão vencer, o pedido fica <strong>Atrasado</strong> sozinho.</li>'+
+   '<li>Quando a peça chega, o Almoxarifado marca <strong>Chegou</strong> (ou <strong>Cancelado</strong>, com motivo).</li>'+
+   '<li>A <strong>Oficina</strong> confirma e clica em <strong>Confirmar e finalizar</strong>. O pedido sai da lista e fica no filtro “Finalizados”.</li></ol>'+
+   '<h3>Pedido com várias peças</h3>'+
+   '<p style="margin:0">Use “+ Adicionar outra peça” para pedir várias peças do mesmo carro de uma vez. O pedido tem <strong>um status só</strong>. Se parte das peças chegar antes, o Almoxarifado registra isso na <strong>observação</strong> (ex.: “chegaram as pastilhas, falta o sensor”).</p>'+
+   '<h3>Perfis</h3>'+
+   '<ul><li><strong>Oficina</strong> — abre pedidos, escreve observações e finaliza quando a peça chega. Não mexe no andamento do almoxarifado.</li>'+
+   '<li><strong>Almoxarifado</strong> — aceita os pedidos, muda o status, informa a previsão e escreve observações. Não abre nem finaliza pedidos da oficina.</li>'+
+   '<li><strong>Consulta</strong> — só vê.</li>'+
+   '<li><strong>Monitor</strong> — usado na TV: mostra o painel em tela cheia, sem botões.</li>'+
+   '<li><strong>Administrador</strong> — faz tudo: edita, cancela, marca como teste ou exclui pedidos, e cadastra usuários, urgências e status.</li></ul>'+
+   '<p style="margin:0" class="small muted">Cada pessoa vê só a garagem do seu cadastro. Quem tem “Todas” pode trocar a garagem no topo da tela.</p>'+
+   '<h3>Destaques</h3>'+
+   '<ul><li><strong>CARRO PARADO</strong> sobe para o topo das listas e aparece em vermelho.</li>'+
+   '<li>Todo o caminho do pedido fica no <strong>Histórico</strong> (quem fez, o quê e quando).</li>'+
+   '<li>Na TV, use o endereço do app com <strong>?modo=monitor</strong> no final.</li></ul>'+
+   '</section></main>';
+}
+
 /* ---------- ALMOXARIFADO ---------- */
 function viewAlmox(v){
   var d=S.d, tg=todas();
@@ -428,7 +496,7 @@ function viewAlmox(v){
   v.innerHTML='<main class="wrap"><div class="col">'+
    '<section class="card novo"><h2>Novos pedidos · aguardando aceite ('+novos.length+')</h2>'+
     (novos.length?novos.map(function(p){
-      return '<div class="ncard"><div class="i"><span style="font-size:16px;font-weight:700">'+nPed(p.numero)+' · '+esc(p.peca)+' · Qtd '+esc(p.quantidade)+'</span>'+
+      return '<div class="ncard"><div class="i"><span style="font-size:16px;font-weight:700">'+nPed(p.numero)+' · '+(multi(p)?qtdTxt(p):esc(p.peca)+' · Qtd '+esc(p.quantidade))+'</span>'+(multi(p)?'<span style="font-weight:600">'+pecaHtml(p)+'</span>':'')+
        '<span class="small muted">'+(tg?esc(p.garagem)+' · ':'')+'Veículo '+esc(p.veiculo)+' · Urgência '+esc(p.urgencia)+' · enviado por '+esc(p.criadoPorNome)+' em '+esc(p.criadoEm)+'</span>'+
        (p.observacao?'<span>“'+esc(p.observacao)+'”</span>':'')+'</div>'+
        (p.carroParado?'<span class="pill" style="background:#fde2e1;color:#8a1c1c">CARRO PARADO</span>':'')+
@@ -440,7 +508,7 @@ function viewAlmox(v){
     (trat.length?'<div class="tw"><table><thead><tr><th>Nº</th>'+(tg?'<th>Garagem</th>':'')+'<th>Peça</th><th>Veículo</th><th>Status</th><th>Previsão</th><th>Observação</th><th></th></tr></thead><tbody>'+
      trat.map(function(p){
        return '<tr><td class="muted">'+nPed(p.numero)+'</td>'+(tg?'<td>'+esc(p.garagem)+'</td>':'')+
-        '<td><strong>'+esc(p.peca)+'</strong><br><span class="small muted">Qtd '+esc(p.quantidade)+' · '+esc(p.urgencia)+'</span></td>'+
+        '<td><strong>'+pecaHtml(p)+'</strong><br><span class="small muted">'+qtdTxt(p)+' · '+esc(p.urgencia)+'</span></td>'+
         '<td><strong>'+esc(p.veiculo)+'</strong>'+(p.carroParado?'<br><span class="parado">CARRO PARADO</span>':'')+'</td>'+
         '<td>'+pillStatus(p.statusExibido)+(p.permiteFinalizar?'<br><span class="small muted">aguardando a oficina finalizar</span>':'')+'</td>'+
         '<td style="white-space:nowrap">'+prevTxt(p)+'</td><td class="small" style="min-width:180px">'+esc(p.ultimaObs||'')+'</td>'+
@@ -460,7 +528,7 @@ function abrirModal(html){
 function fecharModal(){ S.modal=false; $('modal').innerHTML=''; }
 function modalPedido(numero, modo){
   var p=ped(numero); if(!p) return;
-  var cab='<h2>Pedido '+nPed(p.numero)+' · '+esc(p.peca)+'</h2>'+
+  var cab='<h2>Pedido '+nPed(p.numero)+(multi(p)?' · '+qtdTxt(p):' · '+esc(p.peca))+'</h2>'+(multi(p)?'<div style="font-weight:600;line-height:1.5">'+pecaHtml(p)+'</div>':'')+
    '<div class="small muted">'+esc(p.garagem)+' · Veículo <strong>'+esc(p.veiculo)+'</strong> · Qtd '+esc(p.quantidade)+' · Urgência '+esc(p.urgencia)+(p.carroParado?' · <span class="parado">CARRO PARADO</span>':'')+
    '<br>Criado por '+esc(p.criadoPorNome)+' em '+esc(p.criadoEm)+(p.aceitoEm?' · aceito por '+esc(p.aceitoPor)+' em '+esc(p.aceitoEm):'')+'</div>'+
    '<div class="chips">'+pillAceite(p.aceite)+pillStatus(p.statusExibido)+(p.previsao?'<span class="small">Previsão: '+prevTxt(p)+'</span>':'')+'</div>'+
@@ -475,7 +543,7 @@ function modalPedido(numero, modo){
     var sts=S.d.status.filter(function(s){return s.ativo && s.quemMarca==='Almoxarifado';});
     corpo='<div class="g2"><label class="f">Status<select id="ms"><option value="">'+(p.status?'— manter: '+esc(p.status)+' —':'— escolha —')+'</option>'+
       sts.map(function(s){return '<option value="'+esc(s.nome)+'"'+(s.nome===p.status?' disabled':'')+'>'+esc(s.nome)+'</option>';}).join('')+'</select></label>'+
-     '<label class="f">Previsão de entrega<input id="mp" type="date" value="'+esc(p.previsao)+'"></label></div>'+
+     '<label class="f" id="mpw">Previsão de entrega<input id="mp" type="date" value="'+esc(p.previsao)+'"></label></div>'+
      '<label class="f" id="mmw" style="display:none">Motivo<input id="mm" maxlength="500"></label>'+
      '<label class="f">Nova observação<textarea id="mc" rows="2" maxlength="1000" placeholder="Escreva para a oficina…"></textarea></label>';
     salvar=function(){ return call('atualizar',{numero:p.numero, status:$('ms').value, previsao:$('mp').value, motivo:$('mm').value, comentario:$('mc').value}).then(function(){ toast('Pedido atualizado.'); }); };
@@ -484,7 +552,7 @@ function modalPedido(numero, modo){
     corpo='<div class="g2">'+
      '<label class="f">Garagem<select id="ag">'+S.d.garagens.map(function(g){return '<option'+(g===p.garagem?' selected':'')+'>'+g+'</option>';}).join('')+'</select></label>'+
      '<label class="f">Veículo<input id="av" value="'+esc(p.veiculo)+'"></label>'+
-     '<label class="f">Peça<input id="ap" value="'+esc(p.peca)+'"></label>'+
+     '<label class="f">Peça(s)<textarea id="ap" rows="'+Math.min(6,String(p.peca).split('\n').length+1)+'">'+esc(p.peca)+'</textarea></label>'+
      '<label class="f">Quantidade<input id="aq" type="number" min="1" step="any" value="'+esc(p.quantidade)+'"></label>'+
      '<label class="f">Urgência<select id="au">'+S.d.urgencias.map(function(x){return '<option'+(x.nome===p.urgencia?' selected':'')+'>'+esc(x.nome)+'</option>';}).join('')+'</select></label>'+
      '<label class="f">Aceite<select id="aa"><option'+(p.aceite==='Aguardando aceite'?' selected':'')+'>Aguardando aceite</option><option'+(p.aceite==='Pedido tratado'?' selected':'')+'>Pedido tratado</option></select></label>'+
@@ -505,7 +573,8 @@ function modalPedido(numero, modo){
   var rotulo = modo==='finalizar'?'Confirmar e finalizar':'Salvar';
   abrirModal(cab+corpo+'<div><strong class="small">Histórico</strong><div class="hist" id="mh"><span class="small muted">Carregando…</span></div></div>'+
    '<div class="acts"><button class="btn2" data-x>'+(salvar?'Cancelar':'Fechar')+'</button>'+(salvar?'<button class="btn'+(modo==='finalizar'?' ok':'')+'" id="msv">'+rotulo+'</button>':'')+'</div>');
-  if($('ms')){ var chk=function(){ var s=statusInfo($('ms').value); $('mmw').style.display=(s&&s.exigeMotivo)?'flex':'none'; }; $('ms').onchange=chk; }
+  if($('ms')){ var chk=function(){ var s=statusInfo($('ms').value); $('mmw').style.display=(s&&s.exigeMotivo)?'flex':'none'; var cot=($('ms').value||p.status)==='Em cotação'; $('mpw').style.display=cot?'none':'flex'; if(cot) $('mp').value=''; }; $('ms').onchange=chk; chk(); }
+  if($('as')){ var chkA=function(){ var cot=$('as').value==='Em cotação'; $('apr').parentNode.style.display=cot?'none':'flex'; if(cot) $('apr').value=''; }; $('as').onchange=chkA; chkA(); }
   if(modo==='admin' && eAdm() && $('qexc')){
     var acaoAdm=function(acao, motivo, msg){ $('qmsg').textContent=''; return call('adminAcao',{numero:p.numero, acao:acao, motivo:motivo}).then(function(){ toast(msg); fecharModal(); return carregar(false); }).then(renderView).catch(function(e){ $('qmsg').textContent=e.message; }); };
     $('qcanc').onclick=function(){ var m=$('am').value.trim(); if(!m){ $('qmsg').textContent='Escreva o motivo no campo "Motivo" e clique de novo.'; $('am').focus(); return; } acaoAdm('cancelar', m, 'Pedido cancelado.'); };
@@ -540,7 +609,7 @@ function viewAdmin(v){
   if(S.admSub==='pedidos'){
     var l=d.pedidos.slice().sort(function(a,b){return b.numero-a.numero;});
     html+='<section class="card"><h2>Todos os pedidos · '+esc(d.garagemAtual)+'</h2>'+(l.length?'<div class="tw"><table><thead><tr><th>Nº</th><th>Garagem</th><th>Aceite</th><th>Peça</th><th>Veículo</th><th>Status</th><th>Previsão</th><th>Criado</th><th></th></tr></thead><tbody>'+
-     l.map(function(p){ return '<tr><td class="muted">'+nPed(p.numero)+'</td><td>'+esc(p.garagem)+'</td><td>'+pillAceite(p.aceite)+'</td><td><strong>'+esc(p.peca)+'</strong><br><span class="small muted">Qtd '+esc(p.quantidade)+' · '+esc(p.urgencia)+'</span></td><td><strong>'+esc(p.veiculo)+'</strong>'+(p.carroParado&&!p.finalizado?'<br><span class="parado">CARRO PARADO</span>':'')+'</td><td>'+pillStatus(p.statusExibido)+'</td><td>'+prevTxt(p)+'</td><td class="small">'+esc(p.criadoPorNome)+'<br>'+esc(p.criadoEm)+'</td><td><button class="btn2" data-ed="'+p.numero+'">Editar</button></td></tr>'; }).join('')+
+     l.map(function(p){ return '<tr><td class="muted">'+nPed(p.numero)+'</td><td>'+esc(p.garagem)+'</td><td>'+pillAceite(p.aceite)+'</td><td><strong>'+pecaHtml(p)+'</strong><br><span class="small muted">'+qtdTxt(p)+' · '+esc(p.urgencia)+'</span></td><td><strong>'+esc(p.veiculo)+'</strong>'+(p.carroParado&&!p.finalizado?'<br><span class="parado">CARRO PARADO</span>':'')+'</td><td>'+pillStatus(p.statusExibido)+'</td><td>'+prevTxt(p)+'</td><td class="small">'+esc(p.criadoPorNome)+'<br>'+esc(p.criadoEm)+'</td><td><button class="btn2" data-ed="'+p.numero+'">Editar</button></td></tr>'; }).join('')+
      '</tbody></table></div>':'<div class="vazio">Nenhum pedido.</div>')+'</section>';
   } else if(S.admSub==='usuarios'){
     html+='<section class="card"><div class="chips"><h2 style="flex:1">Usuários</h2><button class="btn sm" id="nu">+ Novo usuário</button></div>'+
@@ -653,7 +722,7 @@ function viewMonitor(v){
    '<div class="kp">'+kpis.map(function(k){return '<div><b style="color:'+k[2]+'">'+k[1]+'</b><span>'+k[0]+'</span></div>';}).join('')+'</div>'+
    '<section class="ml" style="--cols:'+(tg?'1.1fr 3fr .8fr 1.6fr 1.1fr .9fr':'1.1fr 3.2fr 1.6fr 1.1fr .9fr')+'"><div class="mlh"><span class="c1">Veículo</span><span class="c2">Peça</span>'+(tg?'<span class="c3">Garagem</span>':'')+'<span class="c4">Situação</span><span class="c5">Previsão</span><span class="c6">Aberto há</span></div>'+
    '<div class="mlb" id="mlb"></div><div class="mlf" id="mlf"></div></section>'+
-   '<div class="mch"><strong>Chegou hoje · retirar no almoxarifado:</strong>'+(cheg.length?cheg.map(function(p){return '<span class="cc">'+esc(p.peca)+' · '+esc(p.veiculo)+(tg?' · '+esc(p.garagem):'')+' <em>'+esc((p.chegouEm||'').slice(11))+'</em></span>';}).join(''):'<span class="muted">nada ainda</span>')+'</div>'+
+   '<div class="mch"><strong>Chegou hoje · retirar no almoxarifado:</strong>'+(cheg.length?cheg.map(function(p){return '<span class="cc">'+pecaLinha(p)+' · '+esc(p.veiculo)+(tg?' · '+esc(p.garagem):'')+' <em>'+esc((p.chegouEm||'').slice(11))+'</em></span>';}).join(''):'<span class="muted">nada ainda</span>')+'</div>'+
    '</div>';
   var mon=$('mon');
   var ajustar=function(){ var top=mon.getBoundingClientRect().top; mon.style.height=Math.max(420, window.innerHeight-top)+'px'; };
@@ -662,7 +731,7 @@ function viewMonitor(v){
     var sit = (p.aceite!=='Pedido tratado' || !p.statusExibido) ? pillAceite(p.aceite) : pillStatus(p.statusExibido);
     return '<div class="mr'+(p.carroParado&&!p.permiteFinalizar?' par':'')+'">'+
       '<span class="c1"><b>'+esc(p.veiculo)+'</b>'+(p.carroParado&&!p.permiteFinalizar?'<i>PARADO</i>':'')+'</span>'+
-      '<span class="c2">'+esc(p.peca)+' <small>· '+esc(p.quantidade)+'</small></span>'+
+      '<span class="c2">'+pecaLinha(p)+' <small>· '+(multi(p)?qtdTxt(p):esc(p.quantidade))+'</small></span>'+
       (tg?'<span class="c3">'+esc(p.garagem)+'</span>':'')+
       '<span class="c4">'+sit+'</span>'+
       '<span class="c5" style="color:'+(p.atrasado?'#b42318':'#313949')+'">'+prevTxt(p)+'</span>'+
