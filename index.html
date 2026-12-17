@@ -812,7 +812,7 @@ function viewMonitor(v){
 /* ---------- PADRÃO APPS VGP: rodapé e registro de alterações ---------- */
 function rodapeHtml(){ return '<footer class="rod">'+esc(APP_NOME)+' · versão '+esc(APP_VERSAO)+' · Dúvidas ou problemas: fale com o Elton</footer>'; }
 function registroHtml(){
-  var d=S.d, l=d.log||[], b=d.backup||{};
+  var d=S.d, l=d.alteracoes||[], b=d.backup||{};
   return '<section class="card"><h2>Registro de alterações</h2><p class="small muted" style="margin:0">Últimas '+l.length+' alterações feitas no app: criações, edições, exclusões e senhas (sem mostrar senhas). '+
    (b.ultimo?'Último backup automático da planilha: <strong>'+esc(b.ultimo)+'</strong>, na pasta “'+esc(b.pasta)+'” do Google Drive (guarda as 8 últimas cópias).':'O backup automático da planilha é feito uma vez por semana, na pasta “'+esc(b.pasta||'Backups')+'” do Google Drive.')+'</p>'+
    (l.length?'<div class="tw"><table><thead><tr><th>Data e hora</th><th>Quem</th><th>Ação</th><th>Detalhe</th></tr></thead><tbody>'+l.map(function(x){
