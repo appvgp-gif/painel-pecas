@@ -222,6 +222,39 @@ body.adm .wrap{max-width:1680px}
 .ferr-h{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.ferr-h span{font-size:12px;color:#8a93a3}
 .ferr-it p{margin:4px 0 0;font-size:14px;line-height:1.45;color:#313949}
 .ferr-lk{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px}.ferr-lk a{font-size:13px;font-weight:600;color:#094780}
+.tst{white-space:nowrap;font-size:12.5px;font-weight:600;color:#475467}
+.tst-med{color:#93370d}.tst-alto{color:#b42318}
+.pqf{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.pqf .f{min-width:0}
+.ikpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.ik{border:1px solid #e4e7ec;border-radius:12px;padding:12px 14px;background:#fff}
+.ikv{font-size:26px;font-weight:800;color:#012769;line-height:1.1}
+.ikt{font-size:13px;font-weight:600;color:#344054;margin-top:2px}
+.iks{font-size:12px;color:#667085}
+.ibar{display:flex;flex-direction:column;gap:6px}
+.ibl{display:grid;grid-template-columns:minmax(70px,34%) 1fr auto;gap:8px;align-items:center;font-size:13px}
+.ibn{overflow-wrap:anywhere;min-width:0}
+.ibt{background:#eef2f7;border-radius:6px;height:12px;overflow:hidden}
+.ibt i{display:block;height:100%;background:#012769;border-radius:6px}
+.ibv{font-weight:700;color:#012769;white-space:nowrap}
+#printarea{display:none}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  body.imprimindo > *:not(#printarea){display:none!important}
+  body.imprimindo #printarea{display:block!important}
+  body.imprimindo{background:#fff!important}
+  .pr-cab{display:flex;justify-content:space-between;gap:16px;border-bottom:3px solid #012769;padding-bottom:6px;margin-bottom:8px;font-family:system-ui,Arial,sans-serif}
+  .pr-tt{font-size:16pt;font-weight:800;color:#012769}
+  .pr-sub{font-size:9pt;color:#444}
+  .pr-t{width:100%;border-collapse:collapse;font-family:system-ui,Arial,sans-serif;font-size:8.5pt}
+  .pr-t th{background:#012769!important;color:#fff!important;text-align:left;padding:4px 5px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pr-t td{border-bottom:1px solid #ccc;padding:4px 5px;vertical-align:top}
+  .pr-t tr{break-inside:avoid}
+  .pr-m{color:#555;font-size:7.5pt}
+  .pr-par{color:#b42318;font-weight:800;font-size:7.5pt}
+  .pr-rod{margin-top:8px;font-size:7.5pt;color:#666;font-family:system-ui,Arial,sans-serif}
+}
+
 @media print{.ferr-fab{display:none}}
 </style>
 </head>
@@ -232,7 +265,7 @@ body.adm .wrap{max-width:1680px}
 /* ===== CONFIGURAÇÃO: cole aqui a URL do App da Web do Apps Script (termina em /exec) ===== */
 var API_URL = 'https://script.google.com/macros/s/AKfycbx3X9RZqTPJ1vE091y8RDnVEg0CDjtPyb8Is3q5CSPUvoapizSDDc-dFa_8h3cXC_v3Tg/exec';
 var APP_NOME = 'Painel de Peças';
-var APP_VERSAO = '1.21';
+var APP_VERSAO = '1.22';
 /* ========================================================================================== */
 var LOGO = 'data:image/png;base64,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';
 var S = { token: lsGet('pp_token'), d: null, aba: null, garagem: lsGet('pp_garagem') || null, filtroOf: 'aberto', admSub: 'pedidos', foto: null, modal: false, monitorUrl: false, timer: null };
@@ -318,7 +351,7 @@ function eAdm(){ return u().perfil==='Administrador'; }
 function podeOficina(){ return u().perfil==='Oficina'||eAdm(); }
 function podeAlmox(){ return u().perfil==='Almoxarifado'||eAdm(); }
 function todas(){ return S.d.garagemAtual==='Todas'; }
-function ped(n){ return S.d.pedidos.filter(function(p){return p.numero===n;})[0]; }
+function ped(n){ var p=S.d.pedidos.filter(function(p){return p.numero===n;})[0]; if(!p && S.pq && S.pq.res) p=S.pq.res.pedidos.filter(function(p){return p.numero===n;})[0]; if(!p && S.ind && S.ind.res) p=S.ind.res.pedidos.filter(function(p){return p.numero===n;})[0]; return p; }
 
 /* ---------- início ---------- */
 window.addEventListener('load', function(){
@@ -408,7 +441,7 @@ function render(){
   var gar = us.garagem==='Todas'
     ? '<select id="gsel" aria-label="Garagem">'+['Todas'].concat(d.garagens).map(function(g){return '<option'+(g===d.garagemAtual?' selected':'')+'>'+esc(g)+'</option>';}).join('')+'</select>'
     : '<span class="chipg">Garagem '+esc(us.garagem)+'</span>';
-  var abas=[['oficina','Oficina'],['almox','Almoxarifado']].concat(podeAlmox()?[['finalizados','Finalizados']]:[]).concat(eAdm()?[['admin','Administrador']]:[]).concat([['monitor','Monitor'],['ajuda','Como funciona']]);
+  var abas=[['oficina','Oficina'],['almox','Almoxarifado']].concat(podeAlmox()?[['finalizados','Finalizados']]:[]).concat(eAdm()?[['admin','Administrador']]:[]).concat([['pesq','Pesquisar'],['monitor','Monitor'],['ajuda','Como funciona']]);
   if(S.aba==='admin' && !eAdm()) S.aba='oficina';
   $('app').innerHTML =
    '<header class="hdr"><img src="'+LOGO+'" alt="Gato Preto"><span class="tt">Painel de Peças</span>'+gar+
@@ -444,6 +477,7 @@ function renderView(){
   else if(S.aba==='almox') viewAlmox(v);
   else if(S.aba==='finalizados' && podeAlmox()) viewFinalizados(v);
   else if(S.aba==='admin' && eAdm()) viewAdmin(v);
+  else if(S.aba==='pesq') viewPesquisar(v);
   else if(S.aba==='ajuda') viewAjuda(v);
   else viewMonitor(v);
 }
@@ -558,9 +592,9 @@ function renderListaOf(){
 /* ---------- tabela da Oficina (colunas redistribuídas, v1.16) ---------- */
 function situacaoPill(p){ return (p.aceite!=='Pedido aceito' || !p.statusExibido) ? pillAceite(p.aceite) : pillStatus(p.statusExibido); }
 function tabelaOf2(lista,tg){
-  var cols=tg?['60px','92px','auto','112px','158px','88px','15%','128px']:['60px','auto','112px','158px','88px','16%','128px'];
+  var cols=tg?['60px','88px','auto','110px','150px','98px','80px','14%','128px']:['60px','auto','110px','150px','98px','80px','15%','128px'];
   return '<div class="tw tw2"><table><colgroup>'+cols.map(function(w){return '<col style="width:'+w+'">';}).join('')+'</colgroup>'+
-   '<thead><tr><th>Nº</th>'+(tg?'<th>Garagem</th>':'')+'<th>Peça</th><th>Veículo</th><th>Situação</th><th>Previsão</th><th>Observação</th><th></th></tr></thead><tbody>'+
+   '<thead><tr><th>Nº</th>'+(tg?'<th>Garagem</th>':'')+'<th>Peça</th><th>Veículo</th><th>Situação</th><th>No status há</th><th>Previsão</th><th>Observação</th><th></th></tr></thead><tbody>'+
    lista.map(function(p){
      var parado=p.carroParado&&!p.finalizado;
      var acao=((!p.finalizado && p.permiteFinalizar && (ehRepo(p) ? (meu(p)||eAdm()) : podeOficina())) ? '<button class="btn ok sm" data-fin="'+p.numero+'">Confirmar e finalizar</button>' : '')+
@@ -569,11 +603,217 @@ function tabelaOf2(lista,tg){
      return '<tr'+(parado?' class="lin-par"':'')+'><td class="muted">'+nPed(p.numero)+'</td>'+(tg?'<td>'+esc(p.garagem)+'</td>':'')+
       '<td><div class="pc2">'+pecaHtml(p)+'</div><span class="small muted">'+qtdU(p)+'</span></td>'+
       '<td><strong class="vp">'+esc(p.veiculo)+'</strong><div class="vb">'+(p.tecnologia?'<span class="tec">'+esc(p.tecnologia)+'</span>':'')+(parado?'<span class="parb">PARADO</span>':'')+'</div></td>'+
-      '<td>'+situacaoPill(p)+'</td><td style="white-space:nowrap">'+prevTxt(p)+'</td>'+
+      '<td>'+situacaoPill(p)+'</td><td>'+tempoStatus(p)+'</td><td style="white-space:nowrap">'+prevTxt(p)+'</td>'+
       '<td class="small">'+(p.ultimaObs?'<div class="ob2" title="'+esc(p.ultimaObs)+'">'+esc(p.ultimaObs)+'</div>':'')+'<button class="lk2" data-ver="'+p.numero+'">Histórico'+(p.temFoto?' · 📷':'')+'</button></td>'+
       '<td><div class="ac2">'+acao+'</div></td></tr>';
    }).join('')+'</tbody></table></div>';
 }
+/* ---------- tempo no status atual (v1.22) ---------- */
+function durTxt(ms){
+  if(!(ms>0)) return '—';
+  var m=Math.floor(ms/60000); if(m<60) return Math.max(1,m)+' min';
+  var h=Math.floor(m/60); if(h<24) return h+' h'+(m%60?' '+(m%60)+' min':'');
+  var d=Math.floor(h/24); return d+(d===1?' dia':' dias')+(h%24?' '+(h%24)+' h':'');
+}
+function tempoStatusTxt(p){
+  if(p.finalizado) return (p.finalizadoMs&&p.criadoMs) ? 'levou '+durTxt(p.finalizadoMs-p.criadoMs) : '';
+  return p.etapaDesde ? durTxt(Date.now()-p.etapaDesde) : '';
+}
+function tempoStatus(p){
+  var t=tempoStatusTxt(p); if(!t) return '—';
+  if(p.finalizado) return '<span class="tst">'+t+'</span>';
+  var ms=Date.now()-p.etapaDesde;
+  return '<span class="tst'+(ms>3*864e5?' tst-alto':ms>864e5?' tst-med':'')+'" title="Desde '+esc(new Date(p.etapaDesde).toLocaleString('pt-BR'))+'">'+t+'</span>';
+}
+function situacaoTxt(p){
+  if(p.finalizado) return 'Finalizado';
+  if(p.aceite!=='Pedido aceito') return p.aceite||'Aguardando aceite';
+  return p.statusExibido || 'Pedido aceito';
+}
+
+/* ---------- Pesquisar: filtros, imprimir/PDF e planilha (v1.22) ---------- */
+function pqPadrao(){ return {texto:'', garagem:'', situacao:'abertos', tipo:'', status:'', de:'', ate:'', res:null, carregando:false, filtrosUsados:null}; }
+function isoData(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function viewPesquisar(v){
+  var d=S.d, us=u(); if(!S.pq) S.pq=pqPadrao(); var f=S.pq;
+  var opt=function(val,txt,sel){ return '<option value="'+esc(val)+'"'+(val===sel?' selected':'')+'>'+esc(txt)+'</option>'; };
+  var stOpts=[['','Qualquer'],['Aguardando aceite','Aguardando aceite'],['Carro parado','Carro parado'],['Atrasado','Atrasado']]
+    .concat(d.status.filter(function(s){return s.nome!=='Atrasado';}).map(function(s){return [s.nome,s.nome];}));
+  var html='<main class="wrap"><div class="col"><section class="card"><h2 style="margin:0">Pesquisar pedidos</h2>'+
+   '<p class="small muted" style="margin:0">Procura em <strong>todo o histórico</strong>, inclusive pedidos finalizados há muito tempo. O resultado pode ser impresso (ou salvo em PDF) e baixado em planilha.</p>'+
+   '<div class="chips"><span class="small muted">Atalhos:</span>'+
+     '<button class="chip" data-pre="pend">Pendentes agora</button><button class="chip" data-pre="parados">Carros parados</button>'+
+     '<button class="chip" data-pre="atras">Atrasados</button><button class="chip" data-pre="mes">Finalizados no mês</button></div>'+
+   '<div class="pqf">'+
+     '<label class="f">Texto (nº, peça, prefixo, pessoa…)<input id="pq_t" value="'+esc(f.texto)+'" placeholder="Ex.: 696, bomba d\'água, Carlos"></label>'+
+     (us.garagem==='Todas'?'<label class="f">Garagem<select id="pq_g">'+opt('','Todas',f.garagem)+d.garagens.map(function(g){return opt(g,g,f.garagem);}).join('')+'</select></label>':'')+
+     '<label class="f">Situação<select id="pq_s">'+opt('abertos','Em aberto',f.situacao)+opt('finalizados','Finalizados',f.situacao)+opt('todos','Todos',f.situacao)+'</select></label>'+
+     '<label class="f">Status<select id="pq_st">'+stOpts.map(function(x){return opt(x[0],x[1],f.status);}).join('')+'</select></label>'+
+     (us.perfil==='Oficina'?'':'<label class="f">Tipo<select id="pq_tp">'+opt('','Todos',f.tipo)+opt('oficina','Pedidos da Oficina',f.tipo)+opt('reposicao','Reposição de estoque',f.tipo)+'</select></label>')+
+     '<label class="f">Pedido feito de<input type="date" id="pq_de" value="'+esc(f.de)+'"></label>'+
+     '<label class="f">até<input type="date" id="pq_ate" value="'+esc(f.ate)+'"></label>'+
+   '</div><div class="acts" style="justify-content:flex-start"><button class="btn" id="pq_go">'+(f.carregando?'Pesquisando…':'Pesquisar')+'</button><button class="btn2" id="pq_lp">Limpar filtros</button></div></section>';
+  if(f.res){
+    var l=f.res.pedidos, tg=!(f.filtrosUsados&&f.filtrosUsados.garagem) && us.garagem==='Todas';
+    html+='<section class="card"><div class="chips"><h2 style="flex:1;margin:0">'+f.res.total+(f.res.total===1?' pedido encontrado':' pedidos encontrados')+'</h2>'+
+      (l.length?'<button class="btn2" id="pq_pdf">🖨 Imprimir / PDF</button><button class="btn2" id="pq_xls">⬇ Planilha (Excel)</button>':'')+'</div>'+
+      '<p class="small muted" style="margin:0">'+esc(resumoFiltros(f.filtrosUsados))+(f.res.limitado?' · mostrando os 3.000 mais recentes':'')+'</p>'+
+      (l.length? '<div class="tw tw2"><table><thead><tr><th>Nº</th>'+(tg?'<th>Garagem</th>':'')+'<th>Peça</th><th>Veículo</th><th>Situação</th><th>No status há</th><th>Previsão</th><th>Pedido por</th><th></th></tr></thead><tbody>'+
+        l.map(function(p){
+          return '<tr'+(p.carroParado&&!p.finalizado?' class="lin-par"':'')+'><td class="muted">'+nPed(p.numero)+'</td>'+(tg?'<td>'+esc(p.garagem)+'</td>':'')+
+            '<td><div class="pc2">'+pecaHtml(p)+'</div><span class="small muted">'+esc(p.urgencia||'')+'</span></td>'+
+            '<td><strong class="vp">'+esc(p.veiculo)+'</strong><div class="vb">'+(p.tecnologia?'<span class="tec">'+esc(p.tecnologia)+'</span>':'')+(ehRepo(p)?'<span class="trepo">REPOSIÇÃO</span>':'')+(p.carroParado&&!p.finalizado?'<span class="parb">PARADO</span>':'')+'</div></td>'+
+            '<td>'+(p.finalizado?pillStatus('Finalizado'):situacaoPill(p))+'</td><td>'+tempoStatus(p)+'</td>'+
+            '<td style="white-space:nowrap">'+prevTxt(p)+'</td><td class="small">'+esc(p.criadoPorNome||'')+'<br>'+esc(p.criadoEm||'')+'</td>'+
+            '<td><button class="btn2 sm" data-ver="'+p.numero+'">Detalhes</button></td></tr>';
+        }).join('')+'</tbody></table></div>'
+       : '<div class="vazio">Nenhum pedido com esses filtros.</div>')+'</section>';
+  }
+  html+='</div></main>';
+  v.innerHTML=html;
+  ligarBotoes(v);
+  var ler=function(){ f.texto=$('pq_t').value; f.garagem=$('pq_g')?$('pq_g').value:''; f.situacao=$('pq_s').value; f.status=$('pq_st').value; f.tipo=$('pq_tp')?$('pq_tp').value:''; f.de=$('pq_de').value; f.ate=$('pq_ate').value; };
+  $('pq_go').onclick=function(){ ler(); pesquisar(); };
+  $('pq_t').onkeydown=function(e){ if(e.key==='Enter'){ ler(); pesquisar(); } };
+  $('pq_lp').onclick=function(){ S.pq=pqPadrao(); viewPesquisar(v); };
+  Array.prototype.forEach.call(v.querySelectorAll('[data-pre]'),function(b){ b.onclick=function(){
+    var k=b.getAttribute('data-pre'), g=$('pq_g')?$('pq_g').value:'';
+    S.pq=pqPadrao(); f=S.pq; f.garagem=g;
+    if(k==='pend'){ f.situacao='abertos'; }
+    else if(k==='parados'){ f.situacao='abertos'; f.status='Carro parado'; }
+    else if(k==='atras'){ f.situacao='abertos'; f.status='Atrasado'; }
+    else if(k==='mes'){ var h=new Date(); f.situacao='finalizados'; f.de=isoData(new Date(h.getFullYear(),h.getMonth(),1)); }
+    pesquisar();
+  }; });
+  if($('pq_pdf')) $('pq_pdf').onclick=imprimirPesquisa;
+  if($('pq_xls')) $('pq_xls').onclick=planilhaPesquisa;
+}
+function resumoFiltros(f){
+  if(!f) return '';
+  var p=[];
+  p.push('Garagem: '+(f.garagem|| (u().garagem==='Todas'?'Todas':u().garagem)));
+  p.push({abertos:'Em aberto',finalizados:'Finalizados',todos:'Todos'}[f.situacao]||'Todos');
+  if(f.status) p.push('Status: '+f.status);
+  if(f.tipo) p.push(f.tipo==='reposicao'?'Reposição de estoque':'Pedidos da Oficina');
+  if(f.de||f.ate) p.push('Pedidos de '+(f.de?dataBrIso(f.de):'início')+' até '+(f.ate?dataBrIso(f.ate):'hoje'));
+  if(f.texto) p.push('Texto: “'+f.texto+'”');
+  return p.join(' · ');
+}
+function dataBrIso(s){ return s ? s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(0,4) : ''; }
+function pesquisar(){
+  var f=S.pq; if(f.carregando) return;
+  if(f.de && f.ate && f.de>f.ate){ toast('A data “de” está depois da data “até”.', true); return; }
+  f.carregando=true; renderView();
+  var filtros={texto:f.texto, garagem:f.garagem, situacao:f.situacao, tipo:f.tipo, status:f.status, de:f.de, ate:f.ate};
+  call('pesquisar', filtros).then(function(r){ f.res=r; f.filtrosUsados=filtros; })
+    .catch(erro).then(function(){ f.carregando=false; if(S.aba==='pesq') renderView(); });
+}
+function linhasExport(l){
+  return l.map(function(p){
+    return { 'Nº':nPed(p.numero), 'Garagem':p.garagem, 'Tipo':ehRepo(p)?'Reposição':'Oficina', 'Peça':String(p.peca||''), 'Veículo':p.veiculo, 'Tecnologia':p.tecnologia||'',
+      'Carro parado':p.carroParado?'sim':'', 'Urgência':p.urgencia||'', 'Situação':situacaoTxt(p), 'No status há / levou':tempoStatusTxt(p),
+      'Previsão':p.previsao?dataBrIso(p.previsao):'', 'Pedido por':p.criadoPorNome||'', 'Pedido em':p.criadoEm||'', 'Aceito por':p.aceitoPor||'', 'Aceito em':p.aceitoEm||'',
+      'Chegou em':p.chegouEm||'', 'Finalizado em':p.finalizadoEm||'', 'Finalizado por':p.finalizadoPor||'', 'Motivo':p.motivo||'', 'Última observação':p.ultimaObs||'' };
+  });
+}
+function planilhaPesquisa(){
+  var l=linhasExport(S.pq.res.pedidos); if(!l.length) return;
+  var cols=Object.keys(l[0]);
+  var cel=function(x){ x=String(x==null?'':x); return '"'+x.replace(/"/g,'""')+'"'; };
+  var csv='\ufeff'+cols.map(cel).join(';')+'\r\n'+l.map(function(r){ return cols.map(function(c){return cel(r[c]);}).join(';'); }).join('\r\n');
+  var a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));
+  a.download='pedidos-pecas-'+isoData(new Date())+'.csv'; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast('Planilha baixada (abre no Excel).');
+}
+function imprimirPesquisa(){
+  var l=S.pq.res.pedidos; if(!l.length) return;
+  var tg=u().garagem==='Todas' && !(S.pq.filtrosUsados&&S.pq.filtrosUsados.garagem);
+  var area=$('printarea'); if(!area){ area=document.createElement('div'); area.id='printarea'; document.body.appendChild(area); }
+  area.innerHTML='<div class="pr-cab"><div><div class="pr-tt">Painel de Peças — pedidos</div><div class="pr-sub">'+esc(resumoFiltros(S.pq.filtrosUsados))+'</div></div>'+
+    '<div class="pr-sub" style="text-align:right">'+l.length+(l.length===1?' pedido':' pedidos')+'<br>Gerado em '+esc(new Date().toLocaleString('pt-BR'))+' por '+esc(u().nome)+'</div></div>'+
+    '<table class="pr-t"><thead><tr><th>Nº</th>'+(tg?'<th>Gar.</th>':'')+'<th>Peça</th><th>Veículo</th><th>Situação</th><th>No status há</th><th>Previsão</th><th>Pedido por / em</th><th>Última observação</th></tr></thead><tbody>'+
+    l.map(function(p){ return '<tr><td>'+nPed(p.numero)+'</td>'+(tg?'<td>'+esc(p.garagem)+'</td>':'')+'<td>'+pecaHtml(p)+'<div class="pr-m">'+esc(p.urgencia||'')+(ehRepo(p)?' · Reposição':'')+'</div></td>'+
+      '<td><b>'+esc(p.veiculo)+'</b>'+(p.tecnologia?' '+esc(p.tecnologia):'')+(p.carroParado&&!p.finalizado?'<div class="pr-par">CARRO PARADO</div>':'')+'</td>'+
+      '<td>'+esc(situacaoTxt(p))+'</td><td>'+esc(tempoStatusTxt(p))+'</td><td>'+(p.previsao?esc(dataBrIso(p.previsao)):'—')+'</td>'+
+      '<td>'+esc(p.criadoPorNome||'')+'<div class="pr-m">'+esc(p.criadoEm||'')+'</div></td><td>'+esc(p.ultimaObs||'')+'</td></tr>'; }).join('')+
+    '</tbody></table><div class="pr-rod">Painel de Peças · pecas.appvgp.com.br</div>';
+  document.body.classList.add('imprimindo');
+  setTimeout(function(){ window.print(); setTimeout(function(){ document.body.classList.remove('imprimindo'); }, 500); }, 60);
+}
+
+/* ---------- Indicadores (Administrador, v1.22) ---------- */
+function viewIndicadoresHtml(){
+  if(!S.ind) S.ind={periodo:'90', res:null, carregando:false, chave:''};
+  var I=S.ind, d=S.d;
+  var chave=I.periodo+'|'+d.garagemAtual;
+  if(I.chave!==chave && !I.carregando) carregarIndicadores(chave);
+  var per=[['30','Últimos 30 dias'],['90','Últimos 90 dias'],['ano','Este ano'],['tudo','Tudo']];
+  var html='<section class="card"><div class="chips"><h2 style="flex:1;margin:0">Indicadores · '+esc(d.garagemAtual)+'</h2>'+
+    per.map(function(x){return '<button class="chip'+(I.periodo===x[0]?' on':'')+'" data-per="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>'+
+    '<p class="small muted" style="margin:0">Pedidos feitos no período (Oficina e reposição). Tempos em horas corridas; “no prazo” = chegou até a data de previsão.</p>';
+  if(I.carregando || !I.res){ return html+'<div class="vazio">Calculando…</div></section>'; }
+  var l=I.res.pedidos, m=calcIndicadores(l);
+  var kpi=function(v,t,s){ return '<div class="ik"><div class="ikv">'+v+'</div><div class="ikt">'+t+'</div>'+(s?'<div class="iks">'+s+'</div>':'')+'</div>'; };
+  html+='<div class="ikpis">'+
+    kpi(m.total,'pedidos no período', m.repo?m.repo+' de reposição':'')+
+    kpi(m.mAceite?durTxt(m.mAceite):'—','tempo médio até o aceite', m.nAceite+' aceitos')+
+    kpi(m.mChegar?durTxt(m.mChegar):'—','tempo médio até chegar', m.nChegou+' chegaram')+
+    kpi(m.pctPrazo==null?'—':m.pctPrazo+'%','chegaram no prazo', m.nComPrev+' com previsão')+
+    kpi(m.atrasadosAgora,'atrasados agora','')+
+    kpi(m.paradosAgora,'carros parados agora', m.diasParadoTotal?Math.round(m.diasParadoTotal)+' dias parados no período':'')+
+  '</div></section>';
+  html+='<section class="card"><h2 style="margin:0">Por garagem</h2><div class="tw"><table><thead><tr><th>Garagem</th><th>Pedidos</th><th>Médio até aceite</th><th>Médio até chegar</th><th>No prazo</th><th>Atrasados agora</th><th>Carros parados agora</th></tr></thead><tbody>'+
+    m.porGar.map(function(g){ return '<tr><td><strong>'+esc(g.nome)+'</strong></td><td>'+g.total+'</td><td>'+(g.mAceite?durTxt(g.mAceite):'—')+'</td><td>'+(g.mChegar?durTxt(g.mChegar):'—')+'</td><td>'+(g.pctPrazo==null?'—':g.pctPrazo+'%')+'</td><td>'+g.atrasadosAgora+'</td><td>'+g.paradosAgora+'</td></tr>'; }).join('')+
+    '</tbody></table></div></section>';
+  var barras=function(tit, itens, suf){
+    var mx=itens.length?itens[0][1]:1;
+    return '<section class="card"><h2 style="margin:0">'+tit+'</h2>'+(itens.length? '<div class="ibar">'+itens.map(function(x){ return '<div class="ibl"><span class="ibn">'+esc(x[0])+'</span><span class="ibt"><i style="width:'+Math.max(3,Math.round(x[1]/mx*100))+'%"></i></span><span class="ibv">'+(suf?suf(x[1]):x[1])+'</span></div>'; }).join('')+'</div>' : '<div class="vazio">Sem dados no período.</div>')+'</section>';
+  };
+  html+='<div class="g2">'+barras('Veículos com mais dias parados esperando peça', m.parados, function(v){ return (Math.round(v*10)/10).toString().replace('.',',')+' d'; })+
+    barras('Veículos com mais pedidos', m.veiculos)+'</div>'+
+    '<div class="g2">'+barras('Pedidos por tecnologia', m.tecs)+barras('Pedidos por urgência', m.urgs)+'</div>';
+  return html;
+}
+function carregarIndicadores(chave){
+  var I=S.ind, h=new Date(), de='';
+  if(I.periodo==='30') de=isoData(new Date(h.getTime()-30*864e5));
+  else if(I.periodo==='90') de=isoData(new Date(h.getTime()-90*864e5));
+  else if(I.periodo==='ano') de=h.getFullYear()+'-01-01';
+  I.carregando=true; I.chave=chave;
+  call('pesquisar',{situacao:'todos', garagem:S.d.garagemAtual==='Todas'?'':S.d.garagemAtual, de:de}, true)
+    .then(function(r){ I.res=r; }).catch(function(e){ I.chave=''; erro(e); })
+    .then(function(){ I.carregando=false; if(S.aba==='admin' && S.admSub==='ind') renderView(); });
+}
+function calcIndicadores(l){
+  var media=function(a){ return a.length ? a.reduce(function(s,x){return s+x;},0)/a.length : 0; };
+  var cont=function(arr){ var o={}; arr.forEach(function(k){ if(k) o[k]=(o[k]||0)+1; }); return Object.keys(o).map(function(k){return [k,o[k]];}).sort(function(a,b){return b[1]-a[1];}); };
+  var validos=l.filter(function(p){ return p.status!=='Cancelado' && p.motivo!=='Pedido de teste'; });
+  var calc=function(lst){
+    var ac=lst.filter(function(p){return p.aceitoMs&&p.criadoMs;}).map(function(p){return p.aceitoMs-p.criadoMs;});
+    var ch=lst.filter(function(p){return p.chegouMs&&p.criadoMs;}).map(function(p){return p.chegouMs-p.criadoMs;});
+    var comPrev=lst.filter(function(p){return p.previsao && p.chegouMs;});
+    var noPrazo=comPrev.filter(function(p){ return isoData(new Date(p.chegouMs))<=p.previsao; }).length;
+    return { total:lst.length, mAceite:media(ac), nAceite:ac.length, mChegar:media(ch), nChegou:ch.length, nComPrev:comPrev.length,
+      pctPrazo: comPrev.length?Math.round(noPrazo/comPrev.length*100):null,
+      atrasadosAgora: lst.filter(function(p){return p.atrasado;}).length,
+      paradosAgora: lst.filter(function(p){return p.carroParado&&!p.finalizado;}).length };
+  };
+  var m=calc(validos);
+  m.repo=validos.filter(ehRepo).length;
+  var gars=S.d.garagemAtual==='Todas'?S.d.garagens:[S.d.garagemAtual];
+  m.porGar=gars.map(function(g){ var c=calc(validos.filter(function(p){return p.garagem===g;})); c.nome=g; return c; });
+  var dp={}; m.diasParadoTotal=0;
+  validos.filter(function(p){return p.carroParado && p.criadoMs && String(p.veiculo).toLowerCase()!=='estoque';}).forEach(function(p){
+    var fim=p.chegouMs||p.finalizadoMs||Date.now(); var dias=Math.max(0,(fim-p.criadoMs)/864e5);
+    var k=p.veiculo+(S.d.garagemAtual==='Todas'?' ('+p.garagem+')':''); dp[k]=(dp[k]||0)+dias; m.diasParadoTotal+=dias; });
+  m.parados=Object.keys(dp).map(function(k){return [k,dp[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,10);
+  m.veiculos=cont(validos.filter(function(p){return String(p.veiculo).toLowerCase()!=='estoque';}).map(function(p){return p.veiculo+(S.d.garagemAtual==='Todas'?' ('+p.garagem+')':'');})).slice(0,10);
+  m.tecs=cont(validos.filter(function(p){return !ehRepo(p) && String(p.veiculo).toLowerCase()!=='estoque';}).map(function(p){return p.tecnologia||'Não informada';}));
+  m.urgs=cont(validos.map(function(p){return p.urgencia;}));
+  return m;
+}
+
 function ligarBotoes(root){
   Array.prototype.forEach.call(root.querySelectorAll('[data-ver]'),function(b){ b.onclick=function(){ modalPedido(+b.getAttribute('data-ver'),'ver'); }; });
   Array.prototype.forEach.call(root.querySelectorAll('[data-fin]'),function(b){ b.onclick=function(){ modalPedido(+b.getAttribute('data-fin'),'finalizar'); }; });
@@ -608,6 +848,11 @@ function viewAjuda(v){
    '<li>O pedido entra em <strong>Novos pedidos</strong> com a etiqueta <span class="trepo">REPOSIÇÃO</span> e o nome de quem pediu. <strong>Quem pediu não pode aceitar o próprio pedido</strong>: o aceite precisa ser de outra pessoa do Almoxarifado (o comprador). Depois do aceite, qualquer pessoa do Almoxarifado, inclusive quem pediu, pode atualizar o andamento (Em cotação, Pedido feito, Chegou ou Cancelado).</li>'+
    '<li>Quem pediu acompanha em <strong>Minhas reposições</strong> (no fim da aba Almoxarifado), pode <strong>Editar</strong> enquanto estiver aguardando aceite e, quando o comprador marcar “Chegou”, clica em <strong>Confirmar e finalizar</strong>. Para excluir, peça ao Administrador.</li>'+
    '<li>Reposições <strong>não aparecem</strong> na aba Oficina nem no Monitor (TV). Aparecem no Almoxarifado, em Finalizados e para o Administrador.</li></ul>'+
+   '<h3>Tempo no status, pesquisa, impressão e planilha</h3>'+
+   '<ul><li>A coluna <strong>No status há</strong> conta há quanto tempo o pedido está na situação atual: desde que foi feito (aguardando aceite), desde o aceite ou desde a última mudança de status. Fica <span style="color:#93370d;font-weight:700">laranja</span> depois de 1 dia e <span style="color:#b42318;font-weight:700">vermelha</span> depois de 3 dias. Quando o pedido é finalizado, mostra quanto tempo ele <strong>levou</strong> do pedido até a finalização.</li>'+
+   '<li>A aba <strong>Pesquisar</strong> procura em todo o histórico, inclusive pedidos antigos: por número, peça, prefixo ou pessoa, garagem, situação, status, tipo e período. Tem atalhos para <em>Pendentes agora</em>, <em>Carros parados</em>, <em>Atrasados</em> e <em>Finalizados no mês</em>.</li>'+
+   '<li>O resultado da pesquisa pode ser <strong>impresso ou salvo em PDF</strong> (botão 🖨, escolha “Salvar como PDF” na impressora) e baixado em <strong>planilha</strong> (botão ⬇, abre no Excel).</li>'+
+   '<li>O Administrador tem a sub-aba <strong>Indicadores</strong>: tempo médio até o aceite e até a peça chegar, % que chegou no prazo, atrasados e carros parados agora, comparação por garagem e os veículos com mais dias parados e mais pedidos.</li></ul>'+
    '<h3>Pedido com várias peças</h3>'+
    '<p style="margin:0">Escreva todas as peças no campo “Descreva o pedido de peças”, uma por linha, com a quantidade. O pedido tem <strong>um status só</strong>. Se parte das peças chegar antes, o Almoxarifado registra isso na <strong>observação</strong> (ex.: “chegaram as pastilhas, falta o sensor”).</p>'+
    '<h3>Destaques</h3>'+
@@ -631,7 +876,7 @@ function viewFinalizados(v){
    '<input id="qfin" placeholder="Buscar por número, peça, veículo ou pessoa…" value="'+esc(S.buscaFin||'')+'" style="max-width:420px">'+
    (l.length?'<div class="tw"><table><thead><tr><th>Nº</th><th>Finalizado em</th>'+(tg?'<th>Garagem</th>':'')+'<th>Peça</th><th>Veículo</th><th>Pedido por</th><th>Finalizado por</th><th>Levou</th><th></th></tr></thead><tbody>'+
     l.map(function(p){ return '<tr><td class="muted">'+String(p.numero).padStart(4,'0')+'</td><td style="white-space:nowrap">'+esc(p.finalizadoEm)+'</td>'+(tg?'<td>'+esc(p.garagem)+'</td>':'')+
-      '<td><strong>'+esc(String(p.peca||'').split('\n')[0])+'</strong></td><td>'+(p.veiculo?veicTxt(p):'—')+'</td><td>'+esc(p.criadoPorNome||'')+'</td><td>'+esc(p.finalizadoPor||'')+'</td><td class="small">'+dias(p)+'</td>'+
+      '<td><strong>'+esc(String(p.peca||'').split('\n')[0])+'</strong></td><td>'+(p.veiculo?veicTxt(p):'—')+'</td><td>'+esc(p.criadoPorNome||'')+'</td><td>'+esc(p.finalizadoPor||'')+'</td><td class="small">'+((p.finalizadoMs&&p.criadoMs)?durTxt(p.finalizadoMs-p.criadoMs):dias(p))+'</td>'+
       '<td><button class="btn2" data-ver="'+p.numero+'">Detalhes</button></td></tr>'; }).join('')+'</tbody></table></div>'
     :'<p class="muted" style="margin:0">Nenhum pedido finalizado nos últimos 10 dias.</p>')+
    '</section></div></main>';
@@ -653,7 +898,7 @@ function viewAlmox(v){
    '<section class="card novo"><h2>Novos pedidos · aguardando aceite ('+novos.length+')</h2>'+
     (novos.length?novos.map(function(p){
       return '<div class="ncard"><div class="i"><span style="font-size:16px;font-weight:700">'+nPed(p.numero)+(temQtd(p)?' · '+esc(p.peca)+' · Qtd '+esc(p.quantidade):'')+'</span>'+(temQtd(p)?'':'<span style="font-weight:600;line-height:1.45">'+pecaHtml(p)+'</span>')+
-       '<span class="small muted">'+(tg?esc(p.garagem)+' · ':'')+'Veículo '+veicTxt(p)+' · Urgência '+esc(p.urgencia)+' · enviado por '+esc(p.criadoPorNome)+' em '+esc(p.criadoEm)+'</span>'+
+       '<span class="small muted">'+(tg?esc(p.garagem)+' · ':'')+'Veículo '+veicTxt(p)+' · Urgência '+esc(p.urgencia)+' · enviado por '+esc(p.criadoPorNome)+' em '+esc(p.criadoEm)+' · aguardando há '+tempoStatus(p)+'</span>'+
        (p.observacao?'<span>“'+esc(p.observacao)+'”</span>':'')+'</div>'+
        (p.carroParado?'<span class="pill" style="background:#fde2e1;color:#8a1c1c">CARRO PARADO</span>':'')+
        '<button class="btn2" data-ver="'+p.numero+'">'+(p.temFoto?'Ver foto e detalhes':'Detalhes')+'</button>'+
@@ -661,13 +906,13 @@ function viewAlmox(v){
        (eAdm()?'<button class="btn2" data-ed="'+p.numero+'">Editar</button>':'')+'</div>';
     }).join(''):'<div class="vazio" style="padding:8px">Nenhum pedido novo.</div>')+'</section>'+
    '<section class="card"><h2>Pedidos aceitos · '+esc(d.garagemAtual)+'</h2>'+
-    (trat.length?'<div class="tw"><table><thead><tr><th>Nº</th>'+(tg?'<th>Garagem</th>':'')+'<th>Peça</th><th>Veículo</th><th>Status</th><th>Previsão</th><th>Observação</th><th></th></tr></thead><tbody>'+
+    (trat.length?'<div class="tw"><table><thead><tr><th>Nº</th>'+(tg?'<th>Garagem</th>':'')+'<th>Peça</th><th>Veículo</th><th>Status</th><th>No status há</th><th>Previsão</th><th>Observação</th><th></th></tr></thead><tbody>'+
      trat.map(function(p){
        return '<tr><td class="muted">'+nPed(p.numero)+'</td>'+(tg?'<td>'+esc(p.garagem)+'</td>':'')+
         '<td><strong>'+pecaHtml(p)+'</strong><br><span class="small muted">'+qtdU(p)+'</span></td>'+
         '<td><strong>'+veicTxt(p)+'</strong>'+(p.carroParado?'<br><span class="parado">CARRO PARADO</span>':'')+'</td>'+
         '<td>'+pillStatus(p.statusExibido)+(p.permiteFinalizar?'<br><span class="small muted">'+(ehRepo(p)?'aguardando '+esc(p.criadoPorNome)+' finalizar':'aguardando a oficina finalizar')+'</span>':'')+'</td>'+
-        '<td style="white-space:nowrap">'+prevTxt(p)+'</td><td class="small" style="min-width:180px">'+esc(p.ultimaObs||'')+'</td>'+
+        '<td>'+tempoStatus(p)+'</td><td style="white-space:nowrap">'+prevTxt(p)+'</td><td class="small" style="min-width:180px">'+esc(p.ultimaObs||'')+'</td>'+
         '<td style="white-space:nowrap">'+(pode?'<button class="btn2" data-at="'+p.numero+'">Atualizar</button>':'<button class="btn2" data-ver="'+p.numero+'">Ver</button>')+(eAdm()?' <button class="btn2" data-ed="'+p.numero+'">Editar</button>':'')+'</td></tr>';
      }).join('')+'</tbody></table></div>':'<div class="vazio">Nenhum pedido aceito em aberto.</div>')+
     '<p class="small muted" style="margin:0">“Atrasado” aparece sozinho quando a previsão vence.</p></section>'+secMinhas+'</div></main>';
@@ -800,12 +1045,12 @@ function viewAdmin(v){
      '<div class="g2">'+listaUrg(false)+listaSt(false)+'</div></div></main>';
     return;
   }
-  var subs=[['pedidos','Todos os pedidos'],['usuarios','Usuários'],['cad','Urgências e status'],['registro','Registro de alterações']];
+  var subs=[['pedidos','Todos os pedidos'],['ind','Indicadores'],['usuarios','Usuários'],['cad','Urgências e status'],['registro','Registro de alterações']];
   var html='<main class="wrap"><div class="col"><div class="chips">'+subs.map(function(s){return '<button class="chip'+(S.admSub===s[0]?' on':'')+'" data-sub="'+s[0]+'">'+s[1]+'</button>';}).join('')+'</div>';
   if(S.admSub==='pedidos'){
     var l=d.pedidos.slice().sort(function(a,b){return b.numero-a.numero;});
-    html+='<section class="card"><h2>Todos os pedidos · '+esc(d.garagemAtual)+'</h2>'+(l.length?'<div class="tw"><table><thead><tr><th>Nº</th><th>Garagem</th><th>Aceite</th><th>Peça</th><th>Veículo</th><th>Status</th><th>Previsão</th><th>Criado</th><th></th></tr></thead><tbody>'+
-     l.map(function(p){ return '<tr><td class="muted">'+nPed(p.numero)+'</td><td>'+esc(p.garagem)+'</td><td>'+pillAceite(p.aceite)+'</td><td><strong>'+pecaHtml(p)+'</strong><br><span class="small muted">'+qtdU(p)+'</span></td><td><strong>'+veicTxt(p)+'</strong>'+(p.carroParado&&!p.finalizado?'<br><span class="parado">CARRO PARADO</span>':'')+'</td><td>'+pillStatus(p.statusExibido)+'</td><td>'+prevTxt(p)+'</td><td class="small">'+esc(p.criadoPorNome)+'<br>'+esc(p.criadoEm)+'</td><td><button class="btn2" data-ed="'+p.numero+'">Editar</button></td></tr>'; }).join('')+
+    html+='<section class="card"><h2>Todos os pedidos · '+esc(d.garagemAtual)+'</h2>'+(l.length?'<div class="tw"><table><thead><tr><th>Nº</th><th>Garagem</th><th>Aceite</th><th>Peça</th><th>Veículo</th><th>Status</th><th>No status há</th><th>Previsão</th><th>Criado</th><th></th></tr></thead><tbody>'+
+     l.map(function(p){ return '<tr><td class="muted">'+nPed(p.numero)+'</td><td>'+esc(p.garagem)+'</td><td>'+pillAceite(p.aceite)+'</td><td><strong>'+pecaHtml(p)+'</strong><br><span class="small muted">'+qtdU(p)+'</span></td><td><strong>'+veicTxt(p)+'</strong>'+(p.carroParado&&!p.finalizado?'<br><span class="parado">CARRO PARADO</span>':'')+'</td><td>'+pillStatus(p.statusExibido)+'</td><td>'+tempoStatus(p)+'</td><td>'+prevTxt(p)+'</td><td class="small">'+esc(p.criadoPorNome)+'<br>'+esc(p.criadoEm)+'</td><td><button class="btn2" data-ed="'+p.numero+'">Editar</button></td></tr>'; }).join('')+
      '</tbody></table></div>':'<div class="vazio">Nenhum pedido.</div>')+'</section>';
   } else if(S.admSub==='usuarios'){
     html+='<section class="card"><div class="chips"><h2 style="flex:1">Usuários</h2><button class="btn sm" id="nu">+ Novo usuário</button></div>'+
@@ -814,6 +1059,8 @@ function viewAdmin(v){
      d.usuarios.map(function(x){ return '<tr><td><strong>'+esc(x.nome)+'</strong></td><td class="muted">'+esc(x.login)+'</td><td>'+esc(x.perfil)+'</td><td>'+esc(x.garagem)+'</td><td style="font-weight:600;color:'+(x.ativo?'#1d6b3a':'#b42318')+'">'+(x.ativo?'Ativo':'Inativo')+'</td><td class="small">'+esc(x.ultimoAcesso||'—')+'</td>'+
       '<td style="white-space:nowrap"><button class="btn2" data-eu="'+esc(x.id)+'">Editar</button> <button class="btn2" data-rs="'+esc(x.id)+'">Redefinir senha</button></td></tr>'; }).join('')+
      '</tbody></table></div></section>';
+  } else if(S.admSub==='ind'){
+    html+=viewIndicadoresHtml();
   } else if(S.admSub==='registro'){
     html+=registroHtml();
   } else {
@@ -821,6 +1068,8 @@ function viewAdmin(v){
   }
   v.innerHTML=html+'</div></main>';
   Array.prototype.forEach.call(v.querySelectorAll('[data-sub]'),function(b){ b.onclick=function(){ S.admSub=b.getAttribute('data-sub'); viewAdmin(v); }; });
+  Array.prototype.forEach.call(v.querySelectorAll('[data-per]'),function(b){ b.onclick=function(){ S.ind.periodo=b.getAttribute('data-per'); viewAdmin(v); }; });
+  if(S.admSub==='ind') ligarBotoes(v);
   ligarBotoes(v);
   if($('nu')) $('nu').onclick=function(){ modalUsuario(null); };
   Array.prototype.forEach.call(v.querySelectorAll('[data-eu]'),function(b){ b.onclick=function(){ modalUsuario(b.getAttribute('data-eu')); }; });
